@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Your Name's portfolio, activities, and achievements." />
+  <title>Your Name | Portfolio</title>
+
+  <style>
+    :root {
+      --ink: #3b2a38;
+      --muted: #766574;
+      --pink: #e879ad;
+      --pink-dark: #c94d87;
+      --pink-light: #fff0f7;
+      --pink-border: #f2b6d2;
+      --background: #fff8fc;
+      --surface: #fff;
+      --shadow: 0 12px 30px rgb(111 54 88 / 9%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 6rem;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 10%, #ffe9f3 0, transparent 30rem),
+        var(--background);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--pink-dark);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #9a6ac1;
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -60px;
+      left: 1rem;
+      z-index: 20;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      background: var(--ink);
+      color: white;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.8rem 5%;
+      background: rgb(255 255 255 / 95%);
+      box-shadow: 0 3px 16px rgb(111 54 88 / 9%);
+      backdrop-filter: blur(10px);
+    }
+
+    .identity {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .small-profile-photo {
+      width: 52px;
+      height: 52px;
+      border: 3px solid var(--pink-border);
+      border-radius: 50%;
+      background: var(--pink-light);
+      object-fit: cover;
+    }
+
+    .identity-name {
+      font-size: 1.1rem;
+      font-weight: 750;
+    }
+
+    .menu-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--muted);
+    }
+
+    select {
+      max-width: 100%;
+      padding: 0.65rem 2rem 0.65rem 0.75rem;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    main {
+      width: min(1000px, 92%);
+      margin: 2rem auto;
+    }
+
+    .bow-frame {
+      position: relative;
+      border: 2px solid var(--pink-border);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .bow-frame::before {
+      position: absolute;
+      top: -19px;
+      left: 50%;
+      z-index: 2;
+      padding: 0 0.3rem;
+      background: var(--background);
+      content: "🎀";
+      font-size: 1.65rem;
+      line-height: 1;
+      transform: translateX(-50%);
+    }
+
+    section {
+      margin: 2rem 0;
+      padding: clamp(1.4rem, 4vw, 2.3rem);
+      scroll-margin-top: 6rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
+      align-items: center;
+      gap: clamp(1.5rem, 5vw, 3.5rem);
+      padding: clamp(1.5rem, 5vw, 3rem);
+      background:
+        radial-gradient(circle at 80% 20%, #ffe3f0 0, transparent 16rem),
+        white;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.5rem;
+      color: var(--pink-dark);
+      font-size: 0.85rem;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.6rem, 4vw, 2.15rem);
+    }
+
+    h3 {
+      margin: 0 0 0.3rem;
+    }
+
+    .intro,
+    .section-intro {
+      max-width: 680px;
+      color: var(--muted);
+    }
+
+    .section-intro {
+      margin: 0 0 1.5rem;
+    }
+
+    .hero-photo-wrap {
+      padding: 0.65rem;
+      border: 2px dashed var(--pink);
+      border-radius: 26px;
+      background: var(--pink-light);
+      transform: rotate(1deg);
+    }
+
+    .hero-photo {
+      display: block;
+      width: 100%;
+      height: clamp(300px, 38vw, 440px);
+      border-radius: 19px;
+      background: #f9dce9;
+      object-fit: cover;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.4rem;
+    }
+
+    .fun-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      overflow: hidden;
+      min-height: 44px;
+      padding: 0.7rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: var(--pink);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .fun-button:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      background: var(--pink-dark);
+      box-shadow: 0 8px 18px rgb(201 77 135 / 25%);
+    }
+
+    .fun-button:active {
+      transform: scale(0.94);
+    }
+
+    .button-secondary {
+      border-color: var(--pink-border);
+      background: white;
+      color: var(--pink-dark);
+    }
+
+    .button-secondary:hover {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 60%);
+      pointer-events: none;
+      transform: scale(0);
+      animation: ripple-effect 550ms ease-out;
+    }
+
+    @keyframes ripple-effect {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .carousel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #fff4f9;
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      background: #fff4f9;
+    }
+
+    .slide img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      background: #fff4f9;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .slide figcaption {
+      padding: 0.85rem 1rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .carousel-control {
+      position: absolute;
+      top: 50%;
+      z-index: 2;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--pink);
+      color: white;
+      font-size: 1.5rem;
+      line-height: 1;
+      transform: translateY(-50%);
+    }
+
+    .carousel-control:hover {
+      transform: translateY(calc(-50% - 3px)) scale(1.06);
+    }
+
+    .carousel-control:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .carousel-prev {
+      left: 0.8rem;
+    }
+
+    .carousel-next {
+      right: 0.8rem;
+    }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.8rem 0 0;
+    }
+
+    .carousel-dot {
+      width: 13px;
+      height: 13px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #e6bfd1;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .carousel-dot:hover {
+      transform: scale(1.25);
+    }
+
+    .carousel-dot[aria-current="true"] {
+      background: var(--pink-dark);
+      transform: scale(1.15);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding-top: 0.5rem;
+    }
+
+    .content-card {
+      margin-top: 0.5rem;
+      padding: 1.25rem;
+      border-radius: 17px;
+      background: #fffafd;
+    }
+
+    .content-card::before {
+      top: -15px;
+      font-size: 1.35rem;
+      background: white;
+    }
+
+    .content-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-meta {
+      margin: 0 0 0.65rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 0.2rem 0.2rem 0.2rem 0;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      font-size: 0.9rem;
+      font-weight: 650;
+    }
+
+    .certificate-link {
+      margin-top: 0.5rem;
+    }
+
+    .site-footer {
+      margin-top: 3rem;
+      padding: 2.5rem 5%;
+      background: #493544;
+      color: white;
+    }
+
+    .site-footer.bow-frame::before {
+      background: var(--background);
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      width: min(1000px, 100%);
+      margin: 0 auto;
+    }
+
+    .site-footer h2 {
+      font-size: 1.35rem;
+    }
+
+    .site-footer p {
+      margin: 0.35rem 0;
+      color: #f4e9f0;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-top: 0.7rem;
+    }
+
+    .site-footer a {
+      color: #ffd1e5;
+    }
+
+    .copyright {
+      width: min(1000px, 100%);
+      margin: 1.5rem auto 0 !important;
+      padding-top: 1rem;
+      border-top: 1px solid rgb(255 255 255 / 22%);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 700px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-photo-wrap {
+        width: min(100%, 440px);
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .site-header {
+        align-items: flex-start;
+      }
+
+      .menu-label {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .menu-label select {
+        flex: 1;
+        max-width: 250px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <a class="identity" href="#home" aria-label="Your Name, go to top">
+      <img class="small-profile-photo" src="images/my-picture.jpg" alt="" />
+      <span class="identity-name">Sea Hui Juin</span>
+    </a>
+
+    <label class="menu-label" for="section-menu">
+      Jump to:
+      <select id="section-menu">
+        <option value="">Choose a section…</option>
+        <option value="activities">Window to my life</option>
+        <option value="qualifications">Academic qualifications</option>
+        <option value="english">English Language Proficiency</option>
+        <option value="achievements">Achievements</option>
+        <option value="leadership">Leadership experience</option>
+        <option value="certificates">Certificates</option>
+        <option value="currently-working-on">Currently working on</option>
+        <option value="contact">Contact</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="main-content">
+    <!-- Large profile-photo box directly before the activity photos. -->
+    <section class="hero bow-frame" id="home" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">A little about me</p>
+        <h1 id="page-title">Hello, I’m Sea Hui Juin</h1>
+        <p class="intro">
+          I’m a student who enjoys circuit design and dancing.
+          Welcome to my portfolio!
+        </p>
+
+        <nav class="button-row" aria-label="Portfolio sections">
+          <a class="fun-button" href="#activities">📸 Highlights </a>
+          <a class="fun-button" href="#qualifications">🎓 Qualifications</a>
+          <a class="fun-button" href="#english"> 📚 ENG Proficiency </a>
+          <a class="fun-button" href="#achievements">🏆 Achievements</a>
+          <a class="fun-button" href="#leadership">🌟 Leadership</a>
+          <a class="fun-button button-secondary" href="#certificates">📜 Certificates</a>
+        </nav>
+      </div>
+
+      <div class="hero-photo-wrap">
+        <img
+          class="hero-photo"
+          src="images/my-picture.jpg"
+          alt="Portrait of Hui Juin"
+        />
+      </div>
+    </section>
+
+    <section class="bow-frame" id="activities" aria-labelledby="activities-title">
+      <h2 id="activities-title">Window to my life</h2>
+      <p class="section-intro">
+        Browse photos from activities, clubs, teams, and events I’ve taken part in.
+      </p>
+
+      <div class="carousel" aria-label="Activity photo slideshow">
+        <div class="carousel-track" id="carousel-track">
+          <figure class="slide">
+            <img src="images/activity-1.jpg" alt="Activity photo 1" />
+            <figcaption>Vitrox Experience Camp · 2024</figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="images/activity-2.jpg" alt="Activity photo 2" />
+            <figcaption>Graduation Award Ceremony · 2024</figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="images/activity-3.jpg" alt="Activity photo 3" />
+            <figcaption>January Welcoming Party · 2026</figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="images/activity-4.jpg" alt="Activity photo 4" />
+            <figcaption>MSPS Youth Group Year End Catching Up · 2026</figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="images/activity-5.jpg" alt="Activity photo 5" />
+            <figcaption>Greenapple Ballet Charity Concert · 2026</figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="images/activity-6.jpg" alt="Activity photo 6" />
+            <figcaption>Glo-walk · 2024</figcaption>
+          </figure>
+        </div>
+
+        <button
+          class="fun-button carousel-control carousel-prev"
+          type="button"
+          aria-label="Show previous activity photo"
+        >‹</button>
+        <button
+          class="fun-button carousel-control carousel-next"
+          type="button"
+          aria-label="Show next activity photo"
+        >›</button>
+      </div>
+
+      <div class="carousel-dots" id="carousel-dots" aria-label="Choose a photo"></div>
+      <p class="card-meta" id="slide-status" aria-live="polite"></p>
+    </section>
+
+    <section class="bow-frame" id="qualifications" aria-labelledby="qualifications-title">
+      <h2 id="qualifications-title">Academic Qualifications</h2>
+      <p class="section-intro">Get to know my academic background!</p>
+
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3>Secondary education: SPM </h3>
+          <p class="card-meta"> SMK Union · Jan 2020 - Dec 2024 </p>
+          <p>Results: 8A+ 1A 1A- <br> CEFR: C1 <br> Bahasa Melayu oral test: Cemerlang</p>
+          <a class="fun-button" href="SPM Results.pdf" target="_blank" rel="noopener noreferrer"> 🎓 SPM Certificate </a>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>Tertiary education: CAL</h3>
+          <p class="card-meta"> INTI College Penang · July 2025 - Dec 2026</p>
+          <p> Subjects: Chemistry, Further Mathematics, Physics, Pure Mathematics <br> AS results: 4a (PUM for all subjects above 88%)</p>
+          <a class="fun-button" href="www.google.com"> 🎓 CAL Certificates </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="bow-frame" id="english" aria-labelledby="english-title">
+      <h2 id="English">English Language Proficiency</h2>
+      <p class="section-intro">
+        Have a look at my journey in learning English.  
+      </p>
+
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3>CEFR</h3>
+          <p class="card-meta"> Dec 2024 </p>
+          <a class="fun-button" href="CEFR.pdf" target="_blank" rel="noopener noreferrer">📚 CEFR Certificate </a>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>IELTS</h3>
+          <p class="card-meta">Dec 2026</p>
+          <a class="fun-button" href="www.google.com"> 📚 IELTS Certificate </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="bow-frame" id="achievements" aria-labelledby="achievements-title">
+      <h2 id="achievements-title">Achievements</h2>
+      <p class="section-intro">
+        Awards, projects, competitions, milestones, and personal goals I'm proud of.
+      </p>
+
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3>International Chemistry Quiz (ICQ)</h3>
+          <p class="card-meta">2025</p>
+          <p>Distinction</p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>National Junior Cybersecurity Olympiad (NJCO)</h3>
+          <p class="card-meta">2025</p>
+          <p> Bronze </p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3>Kancil Science Competition</h3>
+          <p class="card-meta">2026</p>
+          <p>Silver</p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>International Competitions and Assessments for Schools (ICAS) - Mathematics </h3>
+          <p class="card-meta">2026</p>
+          <p>Credit</p>
+        </article>
+      </div>
+       <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3> Kuiz Kimia Kebangsaan Malaysia (K3M) </h3>
+          <p class="card-meta">2025, 2026</p>
+          <p> 2025: Participation <br> 2026: Kepujian </p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>Olympiad Fizik Malaysia (OFM)</h3>
+          <p class="card-meta">2026, 2027</p>
+          <p>2026: Participation</p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3> Malaysia Chemistry Olympiad Prep Camp (MCOPC) </h3>
+          <p class="card-meta">2025</p>
+          <p> Phase 2 Participant </p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3> XMUM Cup Physics Competition </h3>
+          <p class="card-meta">2026</p>
+          <p>Participation</p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3> National Buddhist Examination (MBES) </h3>
+          <p class="card-meta">2026</p>
+          <p> Distinction </p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3> IBM Skillsbuild - Data analysis with Python </h3>
+          <p class="card-meta">2025</p>
+          <p>Participation</p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3> Penang State Teacher Training Program at Mahindarama Buddhist Temple, Penang </h3>
+          <p class="card-meta">2026</p>
+          <p> Participation </p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3> Psychology Challenge by HELP University </h3>
+          <p class="card-meta">2024</p>
+          <p>Participation</p>
+        </article>
+      </div>
+      <div class="card-grid">
+        <article class="content-card bow-frame">
+          <h3>Vitrox Experience Camp </h3>
+          <p class="card-meta">2024</p>
+          <p> Participation </p>
+        </article>
+        <article class="content-card bow-frame">
+          <h3>IBM Skillsbuild - AI Fundamentals</h3>
+          <p class="card-meta">2026</p>
+          <p> Participation </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="bow-frame" id="leadership" aria-labelledby="leadership-title">
+      <h2 id="leadership-title">Leadership Experience / Club or Event Positions </h2>
+      <p class="section-intro">
+        Roles where I helped organize, support, and lead a group or project.
+      </p>
+
+      <article class="content-card bow-frame">
+        <h3>Head treasurer of HYPE+ Club</h3>
+        <p class="card-meta">June 2026 - March 2027</p>
+        <p>
+          - Update and submit ledgers to student council body for verification <br>
+          - Keeping track of the flow of club funds and safeguarding them <br>
+          - Delegate tasks to vice treasurer 
+        </p>
+        <h3>Head treasurer of Evergreen Gathering (HYPE+ Club Event)</h3>
+        <p class="card-meta">September 2026 - January 2027</p>
+        <p>
+          - Logistics arrangement (EG: Transportation) <br>
+          - Manage fees, donations and sponsorships collected <br>
+          - Keeping track of all revenue received using Google docs<br>
+          - Creating a budget plan and backup budget plan for the activity proposal <br> 
+        </p>
+        <h3>Vice Person In-charge of Purrs and Paws (Pre-U Society Event)</h3>
+        <p class="card-meta">November 2025 - March 2026</p>
+        <p>
+          - Work together with other PICs to complete activity proposal documents and activity summary form <br>
+          - Delegate tasks to other committee members <br>
+          - Gather feedback from experienced game masters involved to create compelling game booths <br>
+          - Follow up with committee members to ensure all affairs are settled before due date <br>
+          - Host meetings with committee members to discuss and fix issues on hand <br>
+          - Manage budget cuts <br>
+          - Help out on site occassionally <br> 
+          - Involved in producing promotional materials (instagram shorts, class-to-class promotion)  
+        </p>
+        <h3>Game master in August Welcoming Party (Pre-U Society Event)</h3>
+        <p class="card-meta">August 2026</p>
+        <p>
+          -	 Delegate tasks to other event helpers in charge of the same game <br>
+          -	Explain the rules to all participants in a clear and concise manner <br>
+          -	Engage in conversations with participants while waiting for the event to commence <br>
+          - Engage in trial run of games and giving suggestions by pointing out flaws, loopholes and potential risks of each game
+        </p>
+        <h3>Head treasurer of Kelab Pencegahan Jenayah (Anti-crime club)</h3>
+        <p class="card-meta">January 2024 - December 2024</p>
+        <p>
+          - Record all transactions and monetary flow in a designated book <br>
+          - Collect club funds from all club members 
+        </p>
+        <h3>Head Secretary of Kelab Pencegahan Jenayah (Anti-crime club)</h3>
+        <p class="card-meta">January 2023 - December 2023</p>
+        <p>
+          - Take attendance for every gathering <br>
+          - Record event flow of each gatherings to write a report  
+        </p>
+        <h3>Head Teacher of Level 2 Class at Mahindarama Sunday Pali School (MSPS)</h3>
+        <p class="card-meta">November 2023 - August 2025</p>
+        <p>
+          - Learn and prepare teaching materials before each class <br>
+          - Guide and delegate tasks to assistant teachers <br>
+          - Form a relaxing and interactive space for students during class <br> 
+          - Ensure safety of students during outdoor trips <br>
+          - Coordinate and arrange time slots for involvement of students in activities/events <br> 
+          - Set ground rules with students to avoid misconduct in class and outside of class <br>
+          - Interact with and learn from teachers from other classes on classroom management and how to create a productive learning session <br> 
+          - Promoted to teach Level 4 class as an assistant teacher (August 2025 - Current)
+        </p>
+        <h3>English editor of senior yearbook</h3>
+        <p class="card-meta">2024</p>
+        <p>
+          - Proofread and edit all English quotes submitted <br>
+          - Contribute a freestyle essay to be published in the yearbook <br> 
+          - Submit all work within due date  
+        </p>
+         <h3>Emcee for Chinese debate competition</h3>
+        <p class="card-meta">2024</p>
+        <p>
+          - Provide clear and concise instructions following the script given <br>
+          - Comfortable with speaking in front of a crowd
+        </p>
+      </article>
+    </section>
+
+    <section class="bow-frame" id="certificates" aria-labelledby="certificates-title">
+      <h2 id="certificates-title">Certificates</h2>
+      <p class="section-intro">
+        Links to my certificates.
+      </p>
+
+      <article class="content-card bow-frame">
+        <h3>Academic + CCA position recognition + Competitions</h3>
+        <p class="card-meta">2024 - 2027</p>
+        <a
+          class="fun-button certificate-link"
+          href="file:///C:/Users/user/OneDrive/Desktop/Webpage(2)/My%20webpage%20(2).html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📄 View certificate
+        </a>
+      </article>
+    </section>
+
+    <section class="bow-frame" id="currently-working-on" aria-labelledby="working-title">
+      <h2 id="working-title">What I’m Currently Working On</h2>
+      <p class="section-intro">
+        A sharing on what I'm learning, building, practicing, or hoping to do next.
+      </p>
+
+      <article class="content-card bow-frame">
+        <h3>Video editing</h3>
+        <p>
+          I'm learning how to create captivating videos / shorts using capcut and I aspire to create videos with special effects which can hook viewers' attention regardless if it's meant as promotional materials, university projects, etc.
+        </p>
+        <p>
+          <span class="tag">In progress</span>
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer bow-frame" id="contact">
+    <div class="footer-content">
+      <div>
+        <h2>Contact me</h2>
+        <p>Have a question or want to connect? I’d love to hear from you.</p>
+        <p><a href="seahuijuin@gmail.com">seahuijuin@gmail.com</a></p>
+        <p> +6011-5898 0855</p>
+      </div>
+      <div>
+        <h2>Find me online</h2>
+        <div class="footer-links">
+          <a href="https://www.linkedin.com/in/your-profile">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="copyright">
+      © <span id="current-year"></span> Sea Hui Juin · Thanks for visiting!
+    </p>
+  </footer>
+
+  <script>
+    const sectionMenu = document.getElementById("section-menu");
+
+    sectionMenu.addEventListener("change", () => {
+      const section = document.getElementById(sectionMenu.value);
+
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" });
+        history.replaceState(null, "", `#${section.id}`);
+      }
+    });
+
+    // Button click ripple.
+    document.querySelectorAll(".fun-button").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        const bounds = button.getBoundingClientRect();
+        const size = Math.max(bounds.width, bounds.height);
+        const ripple = document.createElement("span");
+        const x = event.clientX || bounds.left + bounds.width / 2;
+        const y = event.clientY || bounds.top + bounds.height / 2;
+
+        ripple.className = "ripple";
+        ripple.setAttribute("aria-hidden", "true");
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x - bounds.left - size / 2}px`;
+        ripple.style.top = `${y - bounds.top - size / 2}px`;
+
+        button.appendChild(ripple);
+        ripple.addEventListener("animationend", () => ripple.remove());
+      });
+    });
+
+    // Slideshow controls and navigation dots.
+    const track = document.getElementById("carousel-track");
+    const slides = Array.from(track.querySelectorAll(".slide"));
+    const dotsContainer = document.getElementById("carousel-dots");
+    const status = document.getElementById("slide-status");
+    const previousButton = document.querySelector(".carousel-prev");
+    const nextButton = document.querySelector(".carousel-next");
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      currentSlide = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+      slides.forEach((slide, slideIndex) => {
+        slide.setAttribute("aria-hidden", String(slideIndex !== currentSlide));
+      });
+
+      Array.from(dotsContainer.children).forEach((dot, dotIndex) => {
+        dot.setAttribute("aria-current", String(dotIndex === currentSlide));
+      });
+
+      status.textContent = `Photo ${currentSlide + 1} of ${slides.length}`;
+    }
+
+    slides.forEach((slide, index) => {
+      const dot = document.createElement("button");
+      dot.className = "carousel-dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show activity photo ${index + 1}`);
+      dot.addEventListener("click", () => showSlide(index));
+      dotsContainer.appendChild(dot);
+    });
+
+    previousButton.addEventListener("click", () => showSlide(currentSlide - 1));
+    nextButton.addEventListener("click", () => showSlide(currentSlide + 1));
+    showSlide(0);
+
+    document.getElementById("current-year").textContent =
+      new Date().getFullYear();
+  </script>
+</body>
+</html>
