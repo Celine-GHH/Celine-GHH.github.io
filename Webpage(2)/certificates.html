@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Certificates</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #493944;
+      --muted: #806b77;
+      --accent: #bd718f;
+      --paper: #fffafd;
+      --background: #fff3f6;
+      --border: #f0ccd8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(135deg, #fff3f6, #fdebf1);
+      font-family: system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    header {
+      padding: 1rem max(1.25rem, calc((100% - 1050px) / 2));
+      background: var(--paper);
+      border-bottom: 1px solid #f3d9e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .site-name {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    nav a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      width: min(1050px, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 3rem 0 4rem;
+    }
+
+    .intro {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.15;
+    }
+
+    .intro p,
+    .music p {
+      color: var(--muted);
+    }
+
+    .music {
+      margin: 2rem 0 3rem;
+      padding: 1.25rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 16px rgb(172 104 128 / 8%);
+    }
+
+    .music h2,
+    .certificates h2 {
+      margin-top: 0;
+    }
+
+    audio {
+      width: min(100%, 430px);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+      padding-top: 0.75rem;
+    }
+
+    .certificate {
+      position: relative;
+      padding: 0.75rem;
+      overflow: visible;
+      color: inherit;
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 5px 16px rgb(172 104 128 / 10%);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .certificate:hover,
+    .certificate:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgb(172 104 128 / 18%);
+    }
+
+    .certificate img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #f7e8ee;
+      border-radius: 12px;
+    }
+
+    .certificate > .bow {
+      position: absolute;
+      z-index: 1;
+      top: -15px;
+      right: 8px;
+      padding: 0;
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 2px rgb(80 35 50 / 15%));
+    }
+
+    .certificate > span:not(.bow) {
+      display: block;
+      padding: 0.9rem 0.35rem 0.3rem;
+      font-weight: 600;
+    }
+
+    dialog {
+      width: fit-content;
+      max-width: 94vw;
+      max-height: 92vh;
+      padding: 1rem;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: 0 16px 60px #0005;
+    }
+
+    dialog::backdrop {
+      background: rgb(40 25 35 / 72%);
+    }
+
+    .dialog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    #preview-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    #close {
+      padding: 0.5rem 0.8rem;
+      color: white;
+      background: var(--accent);
+      border: 0;
+      border-radius: 7px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #close:hover {
+      background: #a95f7d;
+    }
+
+    #preview {
+      display: block;
+      max-width: min(78vw, 900px);
+      max-height: 72vh;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      cursor: zoom-in;
+      transition: max-width 160ms ease;
+    }
+
+    #preview.enlarged {
+      max-width: none;
+      max-height: none;
+      width: min(90vw, 1400px);
+      cursor: zoom-out;
+    }
+
+    .hint {
+      margin: 0.6rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    footer {
+      padding: 1.5rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="site-name" href="file:///C:/Users/user/OneDrive/Desktop/MyMainWebpage/My%20webpage.html">My Portfolio</a>
+    <nav aria-label="Main navigation">
+      <a href="file:///C:/Users/user/OneDrive/Desktop/MyMainWebpage/My%20webpage.html#certificates">Home</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>My Certificates</h1>
+      <p>A collection of courses, achievements, and milestones I’m proud of.</p>
+    </section>
+
+    <section class="music" aria-labelledby="music-heading">
+      <h2 id="music-heading">A little background music</h2>
+      <p>Press play if you’d like to listen while you browse.</p>
+      <audio controls loop preload="none">
+        <source src="TrackTribe%20-%20A%20Night%20Alone.mp3" type="audio/mpeg">
+        Your browser does not support audio playback.
+      </audio>
+    </section>
+
+    <section class="certificates" aria-labelledby="certificates-heading">
+      <h2 id="certificates-heading">Achievements</h2>
+
+      <div class="gallery">
+        <button class="certificate"
+                type="button"
+                data-image="images/ahli jawatankuasa.jpg"
+                data-title="Emcee of Chinese Debate Competition">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/ahli jawatankuasa.jpg" alt="Emcee of Chinese Debate Competition">
+          <span>Emcee of Chinese Debate Competition</span>
+        </button>
+
+        <button class="certificate"
+                type="button"
+                data-image="images/hs-english-editor.jpg"
+                data-title="Senior Yearbook English Editor">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/hs-english-editor.jpg" alt="Senior Yearbook English Editor">
+          <span>Senior Yearbook English Editor</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/icas-cert.jpg"
+                data-title="ICAS">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/icas-cert.jpg" alt="ICAS">
+          <span>ICAS</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/k3m-2025-incomplete.jpg"
+                data-title="K3M 2025">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/k3m-2025-incomplete.jpg" alt="K3M 2025">
+          <span>K3M 2025</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/k3m-2026.jpg"
+                data-title="K3M 2026">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/k3m-2026.jpg" alt="K3M 2026">
+          <span>K3M 2026</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/kancil-cert.jpg"
+                data-title="Kancil Science Competition">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/kancil-cert.jpg" alt="Kancil Science Competition">
+          <span>Kancil Science Competition</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/mahindarama-teaching-cert.jpg"
+                data-title="Mahindarama Teacher Training Program">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/mahindarama-teaching-cert.jpg" alt="Mahindarama Teacher Training Program">
+          <span>Mahindarama Teacher Training Program</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/njco-2025.jpg"
+                data-title="NJCO 2025">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/njco-2025.jpg" alt="NJCO 2025">
+          <span>NJCO 2025</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/p-p-event-cert.jpg"
+                data-title="Purrs and Paws Event VPIC">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/p-p-event-cert.jpg" alt="Purrs and Paws Event VPIC">
+          <span>Purrs and Paws Event VPIC</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/psychology-quiz-certificate.jpg"
+                data-title="Psychology Quiz">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/psychology-quiz-certificate.jpg" alt="Psychology Quiz">
+          <span>Psychology Quiz</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/sea-hui-juin-1.jpg"
+                data-title="MCOPC Phase 2">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/sea-hui-juin-1.jpg" alt="MCOPC Phase 2">
+          <span>MCOPC Phase 2</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/sea-hui-juin-2.jpg"
+                data-title="MCOPC Phase 1">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/sea-hui-juin-2.jpg" alt="MCOPC Phase 1">
+          <span>MCOPC Phase 1</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/sea-hui-juin-ibm-da0101en-certificate-ibm-skillsbuild.jpg"
+                data-title="IBM Data Analyst">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/sea-hui-juin-ibm-da0101en-certificate-ibm-skillsbuild.jpg" alt="IBM Data Analyst">
+          <span>IBM Data Analyst</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/ibm-artificial-intelligence-fundamentals.jpg"
+                data-title="IBM Artificial Intelligence Fundamentals">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/ibm-artificial-intelligence-fundamentals.jpg" alt="IBM Artificial Intelligence Fundamentals">
+          <span>IBM Artificial Intelligence Fundamentals</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/sea-hui-juin-ofm-cert.jpg"
+                data-title="OFM 2026">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/sea-hui-juin-ofm-cert.jpg" alt="OFM 2026">
+          <span>OFM 2026</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/treasurer.jpg"
+                data-title="Anti-crime Club Head Treasurer">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/treasurer.jpg" alt="Anti-crime Club Head Treasurer">
+          <span>Anti-crime Club Head Treasurer</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/vitrox-experience-camp.jpg"
+                data-title="Vitrox Experience Camp">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/vitrox-experience-camp.jpg" alt="Vitrox Experience Camp">
+          <span>Vitrox Experience Camp</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/xmum-certificate.jpg"
+                data-title="XMUM">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/xmum-certificate.jpg" alt="XMUM">
+          <span>XMUM</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/icq-certificate.jpg"
+                data-title="ICQ">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/icq-certificate.jpg" alt="ICQ">
+          <span>ICQ</span>
+        </button>
+        <button class="certificate"
+                type="button"
+                data-image="images/mbes-exam-slide-1.jpg"
+                data-title="MBES Exam">
+          <span class="bow" aria-hidden="true">🎀</span>
+          <img src="images/mbes-exam-slide-1.jpg" alt="MBES Exam">
+          <span>MBES Exam</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Thanks for visiting!</footer>
+
+  <dialog id="viewer" aria-labelledby="preview-title">
+    <div class="dialog-top">
+      <h2 id="preview-title"></h2>
+      <button id="close" type="button">Close</button>
+    </div>
+
+    <img id="preview" alt="">
+    <p class="hint">Click the certificate to enlarge or shrink it. Press Escape to close.</p>
+  </dialog>
+
+  <script>
+    const viewer = document.querySelector("#viewer");
+    const preview = document.querySelector("#preview");
+    const previewTitle = document.querySelector("#preview-title");
+
+    document.querySelectorAll(".certificate").forEach(card => {
+      card.addEventListener("click", () => {
+        preview.src = card.dataset.image;
+        preview.alt = card.dataset.title;
+        previewTitle.textContent = card.dataset.title;
+        preview.classList.remove("enlarged");
+        viewer.showModal();
+      });
+    });
+
+    preview.addEventListener("click", () => {
+      preview.classList.toggle("enlarged");
+    });
+
+    document.querySelector("#close").addEventListener("click", () => {
+      viewer.close();
+    });
+
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) viewer.close();
+    });
+  </script>
+</body>
+</html>

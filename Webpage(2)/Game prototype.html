@@ -1,0 +1,3050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrightPath Learning Game</title>
+<style>
+  :root { font-family: system-ui, Segoe UI, sans-serif; color: #172554; background: #f5f7ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; }
+  button { font: inherit; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .2s ease; }
+  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 18px #3730a333; }
+  button:active:not(:disabled) { transform: scale(.94); }
+  button:focus-visible, input:focus-visible + label { outline: 3px solid #f59e0b; outline-offset: 3px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .shell { max-width: 1000px; margin: auto; padding: 24px; }
+  .brand { color: #4338ca; font-weight: 900; letter-spacing: .04em; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .quiz-picker {
+    max-width: min(280px, 52vw); padding: 10px 12px; border: 2px solid #cbd5e1;
+    border-radius: 12px; background: white; color: #312e81; font: inherit; font-weight: 700;
+  }
+  .quiz-picker:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+  .hero { min-height: 78vh; display: grid; place-items: center; text-align: center; }
+  .hero-card, .panel { background: white; border-radius: 22px; box-shadow: 0 12px 40px #29377918; }
+  .hero-card { width: min(760px, 100%); padding: 32px; }
+  .panel { padding: 24px; margin-bottom: 16px; }
+  .summary-quiz-card { margin-bottom: 28px; }
+  .pop-quiz-card { position: relative; z-index: 1; margin: 28px 0; }
+  .thumbnail {
+    height: 250px; display: grid; place-items: center; position: relative; overflow: hidden;
+    border-radius: 20px; margin-bottom: 26px;
+    background: linear-gradient(120deg, #6d5dfc, #27c7bd, #f8c64e, #6d5dfc);
+    background-size: 300% 300%; animation: colors 8s ease infinite;
+  }
+  @keyframes colors { 50% { background-position: 100% 80%; } }
+  .planet { font-size: 88px; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-12px) rotate(8deg); } }
+  .orbit { position: absolute; width: 190px; height: 190px; border: 2px solid #ffffff99; border-radius: 50%; animation: spin 12s linear infinite; }
+  .orbit:before, .orbit:after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: white; box-shadow: 0 0 20px white; }
+  .orbit:before { top: 10px; left: 20px; }
+  .orbit:after { bottom: 18px; right: 12px; background: #ffe66d; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 8px 0; }
+  h2 { margin-top: 0; }
+  p { line-height: 1.6; }
+  .primary, .secondary, .quiet, .completed { border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 750; }
+  .primary { color: white; background: #4f46e5; }
+  .primary:hover:not(:disabled) { background: #3730a3; }
+  .secondary { color: #312e81; background: #e0e7ff; }
+  .completed { color: #14532d; background: #bbf7d0; border-radius: 18px; }
+  .completed:hover:not(:disabled) { background: #86efac; }
+  .completed-hover-label { display: none; }
+  .completed:hover .completed-label,
+  .completed:focus-visible .completed-label { display: none; }
+  .completed:hover .completed-hover-label,
+  .completed:focus-visible .completed-hover-label { display: inline; }
+  .quiet { color: #334155; background: #f1f5f9; }
+  .muted { color: #64748b; }
+  .path, .choices { display: grid; gap: 12px; }
+  .topic-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .topic-card h3 { margin: 0 0 4px; }
+  .topic-card p { margin: 0; color: #64748b; }
+  .progress { height: 10px; background: #e2e8f0; border-radius: 20px; overflow: hidden; margin: 16px 0; }
+  .progress > div { height: 100%; background: #14b8a6; transition: width .3s ease; }
+  .choice { display: flex; gap: 12px; align-items: center; padding: 13px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; }
+  .choice:has(input:checked) { border-color: #4f46e5; background: #eef2ff; }
+  .choice input { accent-color: #4f46e5; }
+  .feedback { margin: 18px 0; padding: 16px; border-radius: 12px; }
+  .correct { background: #dcfce7; color: #14532d; }
+  .incorrect { background: #fee2e2; color: #7f1d1d; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .trophies { display: flex; flex-wrap: wrap; gap: 12px; }
+  .trophy { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 14px; min-width: 190px; }
+  .big-trophy {
+    min-width: 230px;
+    background: linear-gradient(135deg, #fff7cc, #fef3c7);
+    border: 3px solid #f59e0b;
+    text-align: center;
+    box-shadow: 0 10px 24px #f59e0b33;
+  }
+  .wheel-wrap { position: relative; width: min(280px, 80vw); aspect-ratio: 1; margin: 24px auto 20px; }
+  .wheel {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    border: 8px solid white; border-radius: 50%; box-shadow: 0 0 0 3px #4338ca;
+    background: conic-gradient(#fca5a5 0 20%, #fde68a 20% 40%, #86efac 40% 60%, #93c5fd 60% 80%, #c4b5fd 80% 100%);
+    transition: transform 2.5s cubic-bezier(.15,.7,.15,1);
+  }
+  .wheel-label {
+    position: absolute; top: 50%; left: 50%; width: 88px;
+    color: #172554; font-size: 11px; font-weight: 800; line-height: 1.15;
+    text-align: center; overflow-wrap: anywhere; pointer-events: none;
+  }
+  .wheel-pointer {
+    position: absolute; z-index: 1; top: -8px; left: 50%;
+    transform: translateX(-50%); width: 0; height: 0;
+    border-left: 15px solid transparent; border-right: 15px solid transparent;
+    border-top: 30px solid #dc2626; filter: drop-shadow(0 2px 2px #17255488);
+  }
+  @media (max-width: 600px) {
+    .shell { padding: 16px; }
+    .hero-card { padding: 20px; }
+    .thumbnail { height: 200px; }
+    .topic-card { align-items: flex-start; flex-direction: column; }
+    .topbar { align-items: flex-start; flex-wrap: wrap; }
+    .topbar-actions { margin-left: auto; }
+  }
+  /* Trail map */
+.trail {
+  position: relative;
+  padding: 8px 0;
+}
+.trail::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 50%;
+  border-left: 5px dashed #c7d2fe;
+  z-index: 0;
+}
+.topic-heading {
+  position: relative;
+  z-index: 1;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 22px 0 8px;
+}
+.topic-heading h2 { margin: 0 0 8px; }
+.topic-dropdown {
+  background: white;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.topic-dropdown summary { cursor: pointer; font-weight: 700; }
+.dropdown-list { display: grid; gap: 8px; padding-top: 12px; }
+.dropdown-list button { text-align: left; }
+.trail-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 36px 1fr;
+  align-items: center;
+  min-height: 116px;
+}
+.trail-row.left .trail-node { grid-column: 1; justify-self: end; }
+.trail-row.right .trail-node { grid-column: 3; justify-self: start; }
+.trail-node {
+  width: min(250px, 100%);
+  padding: 16px;
+  border-radius: 22px;
+  background: white;
+  border: 2px solid #c7d2fe;
+  box-shadow: 0 7px 18px #29377918;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.trail-node:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 24px #29377928; }
+.trail-node button { margin-top: 8px; }
+.trophy-node { text-align: center; border-color: #fbbf24; }
+.trophy-icon { display: block; font-size: 42px; transition: filter .3s ease, transform .3s ease; }
+.trophy-locked .trophy-icon { filter: grayscale(1) brightness(.35); opacity: .55; }
+.trophy-unlocked .trophy-icon { animation: trophy-glow .8s ease; }
+@keyframes trophy-glow {
+  50% { transform: scale(1.3) rotate(-8deg); filter: drop-shadow(0 0 12px #fbbf24); }
+}
+/* Keep answer explanations visually separate from the question card. */
+.explanation-card {
+  border-left: 6px solid #14b8a6;
+  animation: card-in .25s ease-out;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 600px) {
+  .trail::before { left: 18px; }
+  .trail-row { grid-template-columns: 36px 1fr; min-height: 110px; }
+  .trail-row.left .trail-node,
+  .trail-row.right .trail-node { grid-column: 2; justify-self: start; }
+  .trail-node { width: 100%; }
+}
+.explanation-page {
+  animation: page-flip-in .35s ease-out;
+  transform-origin: left center;
+}
+@keyframes page-flip-in {
+  from { opacity: 0; transform: perspective(900px) rotateY(-12deg) translateX(12px); }
+  to { opacity: 1; transform: perspective(900px) rotateY(0) translateX(0); }
+}
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9999;
+}
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation: confetti-fall var(--duration) linear var(--delay) forwards;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin));
+  }
+}
+</style>
+</head>
+<body>
+<main id="app" class="shell"></main>
+<script>
+const TROPHIES_PER_SPIN = 3;
+const KEY = "brightpath-learning-game-v2";
+
+function Q(question, choices, answer, explanation) {
+  return { question, choices, answer, explanation };
+}
+
+const topics = [
+  {
+    title: "HTML: Building a page",
+    description: "Learn the structure and meaning behind web pages.",
+    subtopics: [
+      {
+        title: "Tags and page structure",
+        description: "HTML tags describe the parts of a webpage.",
+        questions: [
+          Q("Which symbol begins an HTML tag?", ["<", "#", "$", "&"], 0, "HTML tags are written inside angle brackets."),
+          Q("Which is the largest standard HTML heading?", ["<h6>", "<h1>", "<head>", "<title>"], 1, "<h1> is the highest-level heading."),
+          Q("Which element represents a paragraph?", ["<p>", "<para>", "<text>", "<bodytext>"], 0, "Use <p> for a paragraph."),
+          Q("What does semantic HTML provide?", ["Meaningful structure", "Animations", "Image compression", "A replacement for CSS"], 0, "Semantic elements describe the purpose of their content."),
+          Q("Which element is usually used for a page's main content?", ["<main>", "<bold>", "<footerlink>", "<style>"], 0, "<main> identifies the primary content of a page.")
+        ]
+      },
+      {
+        title: "Links, images, and lists",
+        description: "Use HTML elements to connect pages and organize content.",
+        questions: [
+          Q("Which element creates a hyperlink?", ["<img>", "<a>", "<p>", "<linktext>"], 1, "The <a> element creates a hyperlink."),
+          Q("Which attribute specifies a link destination?", ["href", "alt", "src", "role"], 0, "The href attribute gives the link's destination."),
+          Q("Which attribute describes an image for screen readers?", ["src", "width", "alt", "class"], 2, "The alt attribute provides a text alternative for an image."),
+          Q("Which element creates a bulleted list?", ["<ol>", "<ul>", "<li>", "<list>"], 1, "<ul> creates an unordered, typically bulleted, list."),
+          Q("Which element represents one list item?", ["<li>", "<a>", "<item>", "<list>"], 0, "<li> represents one item within a list.")
+        ]
+      }
+    ]
+  },
+  {
+    title: "CSS: Styling a page",
+    description: "Explore how styles control a page's look and layout.",
+    subtopics: [
+      {
+        title: "Selectors and colors",
+        description: "CSS selectors target elements, and properties change how they look.",
+        questions: [
+          Q("What does a CSS selector identify?", ["Elements to style", "The page URL", "A JavaScript function", "An image file"], 0, "A selector targets the elements that a rule styles."),
+          Q("Which property changes text color?", ["font-style", "color", "background", "text-size"], 1, "Use the color property to set text color."),
+          Q("How do you select class=\"card\" in CSS?", ["#card", ".card", "card()", "@card"], 1, "A period selects a class, so .card targets class=\"card\"."),
+          Q("Which property sets an element's background color?", ["background-color", "text-color", "fill-text", "color-back"], 0, "background-color sets the element's background color."),
+          Q("What does a CSS declaration pair together?", ["A property and a value", "A tag and a URL", "A file and a folder", "A heading and a list"], 0, "A declaration pairs a property with a value, like color: blue.")
+        ]
+      },
+      {
+        title: "Spacing and responsive layouts",
+        description: "Control spacing and make layouts adapt to different screens.",
+        questions: [
+          Q("Which property adds space inside an element's border?", ["margin", "padding", "gapline", "outline"], 1, "Padding is the space between content and its border."),
+          Q("What does margin control?", ["Space outside an element", "Text color", "Image source", "Font family"], 0, "Margin is the space outside an element's border."),
+          Q("What is a media query commonly used for?", ["Adapting styles to screen sizes", "Creating HTML tags", "Storing passwords", "Renaming files"], 0, "Media queries let styles respond to device or screen conditions."),
+          Q("Which layout system is useful for arranging items in a row or column?", ["Flexbox", "Alt text", "Anchor tags", "HTML headings"], 0, "Flexbox is designed for arranging items in a row or column."),
+          Q("Which property makes text bold?", ["font-weight", "font-style", "text-align", "border"], 0, "font-weight controls how bold or light text appears.")
+        ]
+      }
+    ]
+  },
+  {
+    title: "JavaScript: Making it interactive",
+    description: "Use code to respond to actions and work with information.",
+    subtopics: [
+      {
+        title: "Variables and values",
+        description: "Variables store information that a program can use.",
+        questions: [
+          Q("Which keyword declares a changeable variable?", ["const", "let", "style", "value"], 1, "Use let when the variable may be assigned a new value."),
+          Q("Which value is a string?", ["\"hello\"", "42", "true", "null"], 0, "Text enclosed in quotes is a string."),
+          Q("Which value is a boolean?", ["true", "\"true\"", "42", "[]"], 0, "true and false are boolean values."),
+          Q("Which brackets commonly create a JavaScript array?", ["[]", "{}", "<>", "()"], 0, "Square brackets create an array, for example [1, 2, 3]."),
+          Q("What does an array store?", ["An ordered collection of values", "Only CSS rules", "A web address", "A single HTML tag"], 0, "Arrays hold an ordered collection of values.")
+        ]
+      },
+      {
+        title: "Functions and decisions",
+        description: "Group reusable instructions and choose what code should run.",
+        questions: [
+          Q("What is a function mainly used for?", ["Reusable instructions", "Page styling", "Image descriptions", "A web address"], 0, "A function packages instructions that can be run when needed."),
+          Q("What does an if statement do?", ["Checks a condition", "Changes a font", "Creates an image", "Stores a list"], 0, "An if statement runs code based on whether a condition is true."),
+          Q("Which event usually runs when a button is clicked?", ["click", "paint", "resize-text", "color"], 0, "A click event can respond to a user's button press."),
+          Q("What is a function parameter?", ["An input the function can use", "A CSS selector", "A heading level", "A link destination"], 0, "Parameters let a function receive input values."),
+          Q("What can JavaScript do with a click event?", ["Run a function", "Create CSS media queries", "Change an image file", "Add HTML tags to a browser"], 0, "A click listener can run a function when the user clicks.")
+        ]
+      }
+    ]
+  },
+  {
+    title: "Web accessibility",
+    description: "Build pages that people with different abilities can use.",
+    subtopics: [
+      {
+        title: "Inclusive design",
+        description: "Learn principles that make websites usable for more people.",
+        questions: [
+          Q("What is web accessibility?", ["Making sites usable by people with diverse abilities", "Making sites use fewer colors", "Making pages load without images", "Using only keyboard shortcuts"], 0, "Accessibility removes barriers for people with disabilities."),
+          Q("Why is meaningful alt text useful?", ["It describes images to people who cannot see them", "It makes an image larger", "It changes the image file", "It disables screen readers"], 0, "Alt text provides a text alternative for an image."),
+          Q("Which page feature helps keyboard users?", ["A logical focus order", "A longer title", "A decorative cursor", "A larger image"], 0, "A logical keyboard focus order helps users move through controls."),
+          Q("What should a button label describe?", ["The action that it performs", "Its background color", "The page title", "The browser version"], 0, "Clear button labels explain what will happen."),
+          Q("Why is sufficient color contrast important?", ["It makes text easier to see", "It removes all text", "It increases file size", "It replaces heading tags"], 0, "Good contrast helps people read text.")
+        ]
+      },
+      {
+        title: "Assistive technology",
+        description: "Understand how keyboards, screen readers, and labels support users.",
+        questions: [
+          Q("What does a screen reader do?", ["Reads interface text aloud", "Changes a site's CSS", "Compresses every image", "Creates an HTML table"], 0, "Screen readers present text and controls through speech or braille."),
+          Q("Which attribute gives an image a text alternative?", ["alt", "src", "href", "title"], 0, "The alt attribute describes an image to assistive technology."),
+          Q("What does a label help with?", ["Connecting text to a form control", "Changing a page's background", "Sorting a list", "Creating a link"], 0, "Labels identify form controls and improve usability."),
+          Q("Why should content have a clear heading structure?", ["It helps users navigate and understand the page", "It changes the URL", "It removes paragraphs", "It makes images invisible"], 0, "Headings provide a structured outline."),
+          Q("Which focus indicator is helpful?", ["A visible outline around the active control", "Removing all borders", "Changing text randomly", "Adding no feedback"], 0, "A visible focus indicator shows where keyboard focus is.")
+        ]
+      }
+    ]
+  },
+  {
+    title: "Forms and data",
+    description: "Collect and validate information from users.",
+    subtopics: [
+      {
+        title: "Form controls",
+        description: "Use inputs, selections, and buttons correctly.",
+        questions: [
+          Q("Which element contains a form?", ["<form>", "<label>", "<input>", "<button>"], 0, "The form element contains form controls and submission behavior."),
+          Q("Which input type is best for an email address?", ["email", "text", "color", "range"], 0, "The email input type is designed for email addresses."),
+          Q("What does a submit button do?", ["Starts form submission", "Adds a heading", "Deletes the page", "Creates a table"], 0, "A submit button sends the form data."),
+          Q("Which element creates a group of options?", ["<select>", "<p>", "<main>", "<img>"], 0, "A select element provides a dropdown choice."),
+          Q("Why should form inputs have labels?", ["So users know what information to enter", "To hide all values", "To add animation", "To replace validation"], 0, "Labels tell users the purpose of each control.")
+        ]
+      },
+      {
+        title: "Validation",
+        description: "Check that submitted data is complete and correct.",
+        questions: [
+          Q("What is client-side validation?", ["Checking form data in the browser", "Saving data on a server", "Changing screen colors", "Creating HTML headings"], 0, "Client-side validation checks data before or during submission."),
+          Q("Which HTML attribute requires a value?", ["required", "alt", "href", "src"], 0, "The required attribute prevents an empty required field."),
+          Q("Why should validation messages be clear?", ["Users know how to correct their input", "They hide other fields", "They create new accounts", "They disable the form"], 0, "Clear messages explain what needs to change."),
+          Q("Should validation be the only security check?", ["No, server-side validation is also needed", "Yes, browsers are always secure", "Only CSS is needed", "No validation is required"], 0, "Server-side validation protects against invalid or malicious data."),
+          Q("What does type=\"number\" indicate?", ["A numeric input", "An image", "A page link", "A paragraph"], 0, "The number type asks the browser for numeric input.")
+        ]
+      }
+    ]
+  },
+  {
+    title: "Web projects",
+    description: "Organize, test, and publish a website.",
+    subtopics: [
+      {
+        title: "Project structure",
+        description: "Keep web project files organized.",
+        questions: [
+          Q("Why is a clear folder structure useful?", ["It keeps related files easy to find", "It removes HTML", "It makes CSS invisible", "It replaces testing"], 0, "Organization makes projects easier to maintain."),
+          Q("What should a typical HTML file represent?", ["A webpage", "A database server", "A CSS color", "A browser menu"], 0, "HTML documents define the content and structure of webpages."),
+          Q("Where should custom styles commonly be stored?", ["In a CSS file", "Inside an image", "In a URL fragment", "In an alt attribute"], 0, "External or embedded CSS stores page styles."),
+          Q("What is the purpose of comments?", ["To explain code for maintainers", "To run JavaScript faster", "To hide all content", "To create links"], 0, "Comments document code for people reading it."),
+          Q("Why use descriptive file names?", ["They communicate what a file contains", "They disable loading", "They encrypt all files", "They make pages invisible"], 0, "Descriptive names improve organization.")
+        ]
+      },
+      {
+        title: "Testing and publishing",
+        description: "Check a website and make it available online.",
+        questions: [
+          Q("Why test a page at multiple screen sizes?", ["Responsive behavior should work across devices", "Images should disappear", "CSS should be removed", "A link should change host"], 0, "Responsive testing checks layouts on different devices."),
+          Q("What should a browser console be used for?", ["Viewing errors and debugging information", "Writing CSS automatically", "Blocking HTML", "Creating images"], 0, "The console reports JavaScript and loading errors."),
+          Q("What is a website hosting service?", ["A place that stores and serves website files", "A CSS property", "A type of image", "A browser extension"], 0, "Hosting makes website files available over the internet."),
+          Q("Why test links before publishing?", ["They should lead to the correct destinations", "They add CSS", "They create a database", "They remove headings"], 0, "Broken links frustrate users and should be fixed."),
+          Q("What is a final quality check?", ["Reviewing content, layout, links, and accessibility", "Deleting every image", "Removing navigation", "Leaving code untested"], 0, "A quality check reviews the complete result before release.")
+        ]
+      }
+    ]
+  }
+];
+
+const additionalTracks = [
+  {
+    id: "science",
+    title: "Science",
+    description: "Explore living systems, our planet, and the physical world.",
+    topics: [
+      {
+        title: "Living systems",
+        description: "Discover cells, plants, animals, and habitats.",
+        questions: [
+          Q("What is the basic structural unit of a living thing?", ["Cell", "Mineral", "Cloud", "Planet"], 0, "All living organisms are made of one or more cells."),
+          Q("Which process lets green plants use light to make sugars?", ["Photosynthesis", "Evaporation", "Digestion", "Erosion"], 0, "During photosynthesis, plants use light energy to make sugars."),
+          Q("Which animal is an herbivore?", ["Rabbit", "Wolf", "Eagle", "Shark"], 0, "Herbivores get their food from plants."),
+          Q("What do arrows in a food chain usually show?", ["The direction energy moves", "The animals' sizes", "The age of each organism", "Where rain falls"], 0, "Arrows point from the food toward the organism that eats it."),
+          Q("What is a habitat?", ["The place where an organism lives", "A type of cell", "A food-making process", "A group of stars"], 0, "A habitat provides an organism with the conditions and resources it needs.")
+        ]
+      },
+      {
+        title: "Earth and space",
+        description: "Learn about Earth's movements, weather, rocks, and Moon.",
+        questions: [
+          Q("What causes day and night on Earth?", ["Earth rotating on its axis", "The Moon orbiting Earth", "Clouds moving", "Earth changing size"], 0, "As Earth rotates, different places face toward or away from the Sun."),
+          Q("About how long does Earth take to orbit the Sun once?", ["One year", "One day", "One month", "One hour"], 0, "One complete orbit of the Sun takes about one year."),
+          Q("What happens when water vapor cools and forms tiny droplets?", ["Condensation", "Melting", "Freezing", "Combustion"], 0, "Condensation forms liquid droplets, including those in clouds."),
+          Q("Which kind of rock forms when melted rock cools and hardens?", ["Igneous", "Sedimentary", "Metamorphic", "Fossil"], 0, "Igneous rock forms as magma or lava cools."),
+          Q("Why can we see the Moon from Earth?", ["It reflects sunlight", "It makes its own visible light", "It is made of fire", "It is closer than clouds"], 0, "The Moon looks bright because sunlight reflects from its surface.")
+        ]
+      },
+      {
+        title: "Forces and energy",
+        description: "Investigate motion, friction, stored energy, and materials.",
+        questions: [
+          Q("What can a force do to an object's motion?", ["Change its speed or direction", "Change its chemical element", "Make it weightless", "Turn it into light"], 0, "A force can start, stop, speed up, slow down, or redirect motion."),
+          Q("What does friction generally do to sliding motion?", ["Opposes the motion", "Creates more mass", "Removes gravity", "Changes the object's color"], 0, "Friction acts against surfaces sliding past one another."),
+          Q("Where is energy stored in a stretched elastic band?", ["As elastic potential energy", "As sound energy only", "As chemical energy from sunlight", "As magnetic energy"], 0, "Stretching an elastic object stores energy that can be released."),
+          Q("Which material is a good electrical conductor?", ["Copper", "Rubber", "Dry wood", "Glass"], 0, "Copper allows electric charge to move through it easily."),
+          Q("How does sound travel through air?", ["As vibrations through the air", "As a stream of water", "As empty space", "As light rays"], 0, "Sound is carried by vibrations passing through a material such as air.")
+        ]
+      }
+    ]
+  },
+  {
+    id: "math",
+    title: "Math",
+    description: "Practice number sense, geometry, and patterns.",
+    topics: [
+      {
+        title: "Numbers and fractions",
+        description: "Work with multiplication, division, decimals, and fractions.",
+        questions: [
+          Q("What is 3/4 + 1/4?", ["1", "1/2", "3/8", "2"], 0, "The numerators add to 4, so 4/4 equals 1."),
+          Q("Which fraction is equal to 0.6?", ["6/10", "6/100", "1/6", "10/6"], 0, "Six tenths is written as 0.6."),
+          Q("What is 7 × 8?", ["56", "54", "48", "64"], 0, "Seven groups of eight make 56."),
+          Q("What is 144 ÷ 12?", ["12", "10", "14", "16"], 0, "Twelve times twelve is 144."),
+          Q("In 3,572, what is the value of the digit 5?", ["500", "50", "5", "5,000"], 0, "The 5 is in the hundreds place, so its value is 500.")
+        ]
+      },
+      {
+        title: "Geometry and measurement",
+        description: "Explore shapes, angles, area, and perimeter.",
+        questions: [
+          Q("How many sides does a quadrilateral have?", ["4", "3", "5", "6"], 0, "A quadrilateral is a polygon with four sides."),
+          Q("What is the area of a rectangle that is 8 cm long and 3 cm wide?", ["24 cm²", "11 cm²", "22 cm²", "48 cm²"], 0, "Rectangle area is length times width: 8 × 3 = 24."),
+          Q("What is the sum of the interior angles in a triangle?", ["180°", "90°", "270°", "360°"], 0, "The interior angles of every triangle add up to 180 degrees."),
+          Q("What is the radius of a circle?", ["The distance from its center to its edge", "The distance all the way around it", "The distance across it through the center", "The area inside it"], 0, "A radius runs from the center of a circle to its circumference."),
+          Q("What is the perimeter of a square with side length 4 cm?", ["16 cm", "8 cm", "12 cm", "20 cm"], 0, "A square has four equal sides, so 4 × 4 cm = 16 cm.")
+        ]
+      },
+      {
+        title: "Patterns and algebra",
+        description: "Find rules, solve simple equations, and read coordinates.",
+        questions: [
+          Q("If x + 5 = 12, what is x?", ["7", "5", "17", "0"], 0, "Subtract 5 from both sides to get x = 7."),
+          Q("What number comes next: 2, 5, 8, 11, ...?", ["14", "12", "13", "15"], 0, "The pattern adds 3 each time, so 11 + 3 = 14."),
+          Q("Which expression represents three groups of n objects?", ["3n", "n + 3", "n ÷ 3", "3 + n + n"], 0, "Three equal groups of n are represented by 3 multiplied by n."),
+          Q("In the coordinate pair (4, 2), which number gives the horizontal position?", ["4", "2", "6", "Neither number"], 0, "Coordinates are written (x, y), with x giving the horizontal position."),
+          Q("What is 4²?", ["16", "8", "12", "6"], 0, "Four squared means 4 × 4, which equals 16.")
+        ]
+      }
+    ]
+  },
+  {
+    id: "english",
+    title: "English",
+    description: "Build skills in grammar, vocabulary, and reading.",
+    topics: [
+      {
+        title: "Grammar and sentences",
+        description: "Recognize parts of speech, verb tenses, and punctuation.",
+        questions: [
+          Q("Which part of speech names a person, place, thing, or idea?", ["Noun", "Verb", "Adverb", "Conjunction"], 0, "Nouns name people, places, things, and ideas."),
+          Q("What is the past tense of “go”?", ["Went", "Goed", "Going", "Goes"], 0, "“Went” is the irregular past-tense form of “go.”"),
+          Q("Which part of speech describes a noun?", ["Adjective", "Preposition", "Pronoun", "Interjection"], 0, "Adjectives describe or give more information about nouns."),
+          Q("In “The small dog barked,” which word is the subject?", ["Dog", "Small", "Barked", "The"], 0, "The dog is the subject performing the action of barking."),
+          Q("Which punctuation mark usually ends a direct question?", [".", "?", "!", ","], 1, "A question mark ends a direct question.")
+        ]
+      },
+      {
+        title: "Vocabulary and language",
+        description: "Use synonyms, prefixes, context clues, and figurative language.",
+        questions: [
+          Q("Which word is closest in meaning to “rapid”?", ["Fast", "Quiet", "Careful", "Distant"], 0, "“Rapid” means happening or moving quickly."),
+          Q("What does the prefix “un-” usually mean?", ["Not or opposite of", "Before", "Again", "Between"], 0, "The prefix “un-” often makes a word mean “not,” as in “unfair.”"),
+          Q("What can a context clue help a reader figure out?", ["The meaning of an unfamiliar word", "The number of pages in a book", "The author's handwriting", "The book's printing date"], 0, "Nearby words and sentences can provide clues to a word's meaning."),
+          Q("Which sentence contains a simile?", ["The clouds were like cotton.", "The clouds covered the sky.", "The clouds moved slowly.", "The clouds brought rain."], 0, "A simile compares things using words such as “like” or “as.”"),
+          Q("What is personification?", ["Giving human qualities to something nonhuman", "Repeating a word's first sound", "Using a word with the opposite meaning", "Listing events in time order"], 0, "Personification describes a nonhuman thing as if it had human traits.")
+        ]
+      },
+      {
+        title: "Reading and literature",
+        description: "Identify main ideas, inferences, settings, and narrators.",
+        questions: [
+          Q("What does a text's main idea tell you?", ["Its central point", "The meaning of every difficult word", "The author's home address", "The last sentence only"], 0, "The main idea is the central point the text communicates."),
+          Q("How can a reader make an inference?", ["Combine clues in the text with what they know", "Read only the title", "Ignore details in the story", "Copy the final sentence"], 0, "An inference uses evidence and reasoning to understand what is implied."),
+          Q("What does setting describe in a story?", ["When and where it happens", "Who published it", "How many chapters it has", "The order of the alphabet"], 0, "Setting is the time and place of a story."),
+          Q("What is a biography?", ["An account of a real person's life", "A made-up story about animals", "A collection of poems only", "A book of maps"], 0, "A biography tells the story of a real person's life."),
+          Q("Whose perspective tells a first-person story?", ["A narrator who uses “I”", "An outside narrator who uses “they” only", "The reader's teacher", "The book's illustrator"], 0, "A first-person narrator tells the story using “I” or “we.”")
+        ]
+      }
+    ]
+  },
+  {
+    id: "chemistry",
+    title: "Chemistry",
+    description: "Explore atoms, materials, and chemical reactions.",
+    topics: [
+      {
+        title: "Atoms and elements",
+        description: "Learn about atomic structure and the periodic table.",
+        questions: [
+          Q("What is the smallest unit of an element that retains its chemical properties?", ["Atom", "Cell", "Crystal", "Drop"], 0, "An atom is the smallest unit of an element that keeps that element's properties."),
+          Q("What electrical charge does a proton have?", ["Positive", "Negative", "Neutral", "It changes constantly"], 0, "Protons carry a positive electric charge."),
+          Q("What electrical charge does an electron have?", ["Negative", "Positive", "Neutral", "It has no mass"], 0, "Electrons carry a negative electric charge."),
+          Q("Where are protons and neutrons found in an atom?", ["In the nucleus", "In the outer electron cloud", "Outside the atom", "Only between atoms"], 0, "The nucleus at the center of an atom contains protons and neutrons."),
+          Q("What does the periodic table organize?", ["Chemical elements", "Weather patterns", "Animal species", "Types of energy"], 0, "The periodic table arranges all known chemical elements.")
+        ]
+      },
+      {
+        title: "Compounds and mixtures",
+        description: "Distinguish compounds, mixtures, solutions, and physical changes.",
+        questions: [
+          Q("What does the formula H₂O represent?", ["Water", "Oxygen gas", "Hydrogen gas", "Salt"], 0, "A water molecule contains two hydrogen atoms and one oxygen atom."),
+          Q("Which is an example of a physical change?", ["Ice melting", "Iron rusting", "Wood burning", "Milk souring"], 0, "Melting changes water's state but does not make a new substance."),
+          Q("What is a mixture?", ["Substances physically combined", "A single type of atom only", "A substance that must be a gas", "A chemical symbol"], 0, "Mixtures contain substances together without chemically joining them into one compound."),
+          Q("In salt water, what is the solute?", ["Salt", "Water", "The cup", "The air above it"], 0, "The solute is the substance dissolved; here, salt dissolves in water."),
+          Q("What holds atoms together in a compound?", ["Chemical bonds", "Gravity between planets", "A container", "Electrical wires"], 0, "Chemical bonds join atoms together in compounds.")
+        ]
+      },
+      {
+        title: "Reactions, acids, and bases",
+        description: "Recognize reactants, pH, and how atoms behave in reactions.",
+        questions: [
+          Q("What are reactants in a chemical reaction?", ["The starting substances", "The final substances only", "The equipment used", "The reaction's temperature"], 0, "Reactants are changed into products during a chemical reaction."),
+          Q("In an ordinary chemical reaction, what happens to the atoms?", ["They are rearranged into new substances", "They disappear completely", "They turn into energy only", "They always split into protons"], 0, "Chemical reactions rearrange atoms; they do not destroy them."),
+          Q("What pH value is acidic?", ["Below 7", "Exactly 7", "Above 7", "Exactly 14 only"], 0, "Acids have pH values below 7."),
+          Q("What pH value is basic (alkaline)?", ["Above 7", "Below 7", "Exactly 7", "Exactly 0 only"], 0, "Bases have pH values above 7."),
+          Q("What commonly forms when an acid reacts with a base?", ["Salt and water", "Only oxygen gas", "A new metal", "Pure sugar"], 0, "A neutralization reaction commonly produces salt and water.")
+        ]
+      }
+    ]
+  }
+];
+const subjectSubtopics = {
+  science: [
+    [
+      { title: "Cells and living things", description: "Explore the needs and features of living organisms.", questions: [] },
+      {
+        title: "Ecosystems and adaptations",
+        description: "See how organisms depend on one another and their surroundings.",
+        questions: [
+          Q("What is a producer in an ecosystem?", ["An organism that makes its own food", "An animal that hunts", "A nonliving part of a habitat", "A type of rock"], 0, "Plants and some other organisms produce their own food, often using sunlight."),
+          Q("Which organism helps break down dead plants and animals?", ["A decomposer", "A predator", "A pollinator", "A producer"], 0, "Decomposers such as fungi and many bacteria return nutrients to the environment."),
+          Q("In a predator-prey relationship, what does the predator do?", ["Hunts another organism for food", "Makes its own food from sunlight", "Turns into a plant", "Provides shelter for every animal"], 0, "A predator hunts and eats another organism, its prey."),
+          Q("What is an adaptation?", ["A feature that helps an organism survive", "A type of weather forecast", "A way to measure mass", "A stage in the water cycle"], 0, "Adaptations help organisms meet challenges in their environments."),
+          Q("What does biodiversity describe?", ["The variety of living things in an area", "The amount of water in a cloud", "The age of a mountain", "The speed of a river"], 0, "Biodiversity is the variety of life in a place or ecosystem.")
+        ]
+      }
+    ],
+    [
+      { title: "Earth's movements and the Moon", description: "Investigate the patterns of Earth, the Sun, and the Moon.", questions: [] },
+      {
+        title: "Weather and Earth's materials",
+        description: "Learn about the atmosphere, rainfall, rocks, and Earth's interior.",
+        questions: [
+          Q("Which layer of gases surrounds Earth?", ["The atmosphere", "The mantle", "The inner core", "The crust"], 0, "Earth's atmosphere is the layer of gases surrounding the planet."),
+          Q("What is precipitation?", ["Water that falls from clouds", "Water changing into vapor", "Rock breaking into smaller pieces", "The movement of Earth's plates"], 0, "Rain, snow, sleet, and hail are forms of precipitation."),
+          Q("What is a fossil?", ["Preserved evidence of past life", "A newly formed cloud", "A piece of liquid magma", "A kind of star"], 0, "Fossils preserve remains or traces of organisms from the past."),
+          Q("What causes Earth's seasons?", ["Earth's tilted axis as it orbits the Sun", "Earth moving much closer to the Sun each summer", "The Moon blocking sunlight every winter", "Clouds changing Earth's orbit"], 0, "Earth's tilt changes how directly sunlight reaches each hemisphere during its orbit."),
+          Q("What is the thick layer of hot rock beneath Earth's crust called?", ["The mantle", "The atmosphere", "The ocean floor", "The outer surface"], 0, "The mantle lies below the crust and makes up most of Earth's interior.")
+        ]
+      }
+    ],
+    [
+      { title: "Forces and motion", description: "Study pushes, pulls, gravity, and changes in motion.", questions: [] },
+      {
+        title: "Energy, light, and materials",
+        description: "Explore heat transfer, light, and how materials behave.",
+        questions: [
+          Q("Which force pulls objects toward Earth?", ["Gravity", "Friction", "Magnetism", "Sound"], 0, "Gravity attracts objects with mass toward one another."),
+          Q("What happens when balanced forces act on a stationary object?", ["It stays at rest", "It must speed up", "It changes into a liquid", "It loses all its mass"], 0, "Balanced forces do not change an object's motion."),
+          Q("In which direction does heat naturally move?", ["From a warmer object to a cooler one", "From a cooler object to a warmer one", "Only upward", "Only through empty space"], 0, "Heat transfers from warmer areas to cooler areas."),
+          Q("What does a transparent material let light do?", ["Pass through it clearly", "Stop completely", "Turn into sound", "Move only in circles"], 0, "Transparent materials allow most light to pass through."),
+          Q("What happens when light reflects from a smooth mirror?", ["It bounces off the surface", "It disappears", "It becomes matter", "It changes into gravity"], 0, "Reflection is light bouncing off a surface.")
+        ]
+      }
+    ]
+  ],
+  math: [
+    [
+      { title: "Fractions and number sense", description: "Work with place value, multiplication, decimals, and fractions.", questions: [] },
+      {
+        title: "Percentages and operations",
+        description: "Use percentages, rounding, and order of operations.",
+        questions: [
+          Q("What is 25% of 80?", ["20", "25", "40", "10"], 0, "One quarter of 80 is 20, and 25% is one quarter."),
+          Q("What is 368 rounded to the nearest hundred?", ["400", "300", "370", "360"], 0, "368 is closer to 400 than to 300."),
+          Q("What is 6 × (2 + 3)?", ["30", "15", "20", "11"], 0, "Evaluate the parentheses first: 2 + 3 = 5, then 6 × 5 = 30."),
+          Q("What is 2.5 + 1.5?", ["4", "3", "4.5", "3.5"], 0, "Two and a half plus one and a half equals four."),
+          Q("What is -3 + 5?", ["2", "-8", "8", "-2"], 0, "Starting at -3 and moving 5 places right on the number line gives 2.")
+        ]
+      }
+    ],
+    [
+      { title: "Shapes and measurements", description: "Explore polygons, circles, area, and perimeter.", questions: [] },
+      {
+        title: "Angles and solid shapes",
+        description: "Recognize angle measures, 3D shapes, and units.",
+        questions: [
+          Q("How many degrees are in a straight angle?", ["180°", "90°", "45°", "360°"], 0, "A straight angle forms a line and measures 180 degrees."),
+          Q("How many faces does a cube have?", ["6", "4", "8", "12"], 0, "A cube has six square faces."),
+          Q("How many centimeters are in one meter?", ["100", "10", "1,000", "50"], 0, "One meter is equal to 100 centimeters."),
+          Q("What is true of parallel lines in a flat plane?", ["They never meet", "They always form a right angle", "They curve toward each other", "They must have different lengths"], 0, "Parallel lines remain the same distance apart and do not intersect."),
+          Q("How is a circle's diameter related to its radius?", ["The diameter is twice the radius", "The radius is twice the diameter", "They are always equal", "The diameter is half the circumference"], 0, "A diameter crosses the center and is made of two radii.")
+        ]
+      }
+    ],
+    [
+      { title: "Patterns and equations", description: "Find rules, solve equations, and read coordinates.", questions: [] },
+      {
+        title: "Expressions and sequences",
+        description: "Evaluate expressions and recognize number patterns.",
+        questions: [
+          Q("If x = 3, what is the value of 2x + 1?", ["7", "5", "9", "8"], 0, "Substitute 3 for x: 2 × 3 + 1 = 7."),
+          Q("If 2x = 14, what is x?", ["7", "12", "16", "28"], 0, "Divide both sides by 2 to get x = 7."),
+          Q("What number comes next: 1, 4, 9, 16, ...?", ["25", "20", "24", "36"], 0, "These are square numbers: 1², 2², 3², 4², then 5² = 25."),
+          Q("In algebra, what does a variable represent?", ["A value that can vary", "A fixed punctuation mark", "A shape with four sides", "An operation sign only"], 0, "A variable is a symbol representing a number or value."),
+          Q("Which expression gives the perimeter of a rectangle with length l and width w?", ["2l + 2w", "l × w", "l + w", "4l + w"], 0, "A rectangle has two lengths and two widths, so its perimeter is 2l + 2w.")
+        ]
+      }
+    ]
+  ],
+  english: [
+    [
+      { title: "Parts of speech and sentences", description: "Recognize nouns, verbs, adjectives, subjects, and punctuation.", questions: [] },
+      {
+        title: "Verbs and word forms",
+        description: "Use verb forms, adverbs, plurals, and possessives.",
+        questions: [
+          Q("Which word is a verb in “Birds fly south”?", ["Fly", "Birds", "South", "The"], 0, "“Fly” describes the action performed by the birds."),
+          Q("Which word is an adverb in “She spoke softly”?", ["Softly", "She", "Spoke", "None"], 0, "“Softly” describes how she spoke."),
+          Q("What is the plural form of “child”?", ["Children", "Childs", "Childes", "Child's"], 0, "“Children” is the irregular plural form of “child.”"),
+          Q("Which sentence correctly shows that the book belongs to Maya?", ["Maya's book is here.", "Mayas book is here.", "Maya book's is here.", "Maya book is here's."], 0, "An apostrophe plus s can show possession: Maya's book."),
+          Q("Which verb completes the sentence: “They ___ ready”?", ["are", "is", "am", "be"], 0, "“They” pairs with the verb “are.”")
+        ]
+      }
+    ],
+    [
+      { title: "Vocabulary and figurative language", description: "Use synonyms, prefixes, context clues, and comparisons.", questions: [] },
+      {
+        title: "Word relationships and sound",
+        description: "Identify antonyms, suffixes, metaphors, and sound words.",
+        questions: [
+          Q("Which word is an antonym of “ancient”?", ["Modern", "Old", "Historic", "Aged"], 0, "“Modern” means relating to the present or recent times, unlike “ancient.”"),
+          Q("What does the suffix “-less” mean in “fearless”?", ["Without", "Full of", "Before", "Again"], 0, "The suffix “-less” means without; fearless means without fear."),
+          Q("Which sentence contains a metaphor?", ["Time is a thief.", "Time passed quickly.", "The clock showed noon.", "We waited for an hour."], 0, "A metaphor directly describes one thing as another to make a comparison."),
+          Q("What is alliteration?", ["Repeated beginning sounds in nearby words", "A comparison using “like”", "A word that imitates a sound", "The opposite meaning of a word"], 0, "Alliteration repeats initial sounds, such as “bright blue bird.”"),
+          Q("Which word is an example of onomatopoeia?", ["Buzz", "Blue", "Below", "Between"], 0, "“Buzz” imitates the sound it describes.")
+        ]
+      }
+    ],
+    [
+      { title: "Reading and literature", description: "Identify main ideas, inferences, settings, and narrators.", questions: [] },
+      {
+        title: "Themes and text structure",
+        description: "Follow events, identify themes, and evaluate information.",
+        questions: [
+          Q("What does chronological order mean?", ["Events are arranged by time", "Ideas are arranged by color", "Words are arranged by length", "Events are listed alphabetically"], 0, "Chronological order presents events in the order they happen."),
+          Q("What is a story's theme?", ["A message or central insight", "The place where it was printed", "A list of characters", "The number of paragraphs"], 0, "A theme is an idea or message developed through a story."),
+          Q("Which source is usually best for a firsthand account of an event?", ["A diary written by someone who was there", "An advertisement about the event", "A fictional story set nearby", "A dictionary entry"], 0, "A firsthand diary is a primary source created by a participant or witness."),
+          Q("What is dialogue in a story?", ["The words characters speak", "The list of chapters", "The description of the weather", "The author's biography"], 0, "Dialogue is conversation between characters."),
+          Q("What does a conclusion do in an informational text?", ["Wraps up the main points", "Introduces an unrelated topic", "Lists every character", "Changes the title"], 0, "A conclusion brings the explanation to a close and reinforces its main ideas.")
+        ]
+      }
+    ]
+  ],
+  chemistry: [
+    [
+      { title: "Atoms and elements", description: "Learn about atomic structure and the periodic table.", questions: [] },
+      {
+        title: "Atomic structure and symbols",
+        description: "Explore neutrons, atomic numbers, and element notation.",
+        questions: [
+          Q("What electrical charge does a neutron have?", ["No charge", "Positive", "Negative", "A double positive charge"], 0, "Neutrons are electrically neutral."),
+          Q("What does an element's atomic number tell you?", ["The number of protons in its atoms", "The number of colors it has", "Its melting point only", "The number of compounds it forms"], 0, "An element's atomic number equals the number of protons in its atoms."),
+          Q("What makes atoms belong to the same element?", ["They have the same number of protons", "They have the same number of neutrons", "They have the same mass exactly", "They have the same number of bonds"], 0, "The proton count defines which chemical element an atom is."),
+          Q("What is a chemical symbol such as O or Fe?", ["An abbreviation for an element", "A measurement of temperature", "A type of chemical reaction", "A unit of volume"], 0, "Chemical symbols are short forms used to represent elements."),
+          Q("What do elements in the same column of the periodic table often share?", ["Similar chemical properties", "The same atomic mass", "The same number of neutrons", "The same symbol"], 0, "Elements in a group often have similar chemical behavior.")
+        ]
+      }
+    ],
+    [
+      { title: "Compounds and mixtures", description: "Distinguish compounds, mixtures, solutions, and physical changes.", questions: [] },
+      {
+        title: "Solutions and states of matter",
+        description: "Understand molecules, solvents, and changes of state.",
+        questions: [
+          Q("What is a molecule?", ["Two or more atoms joined by chemical bonds", "A single proton", "A mixture that has been filtered", "A type of measuring tool"], 0, "A molecule consists of atoms bonded together."),
+          Q("In a sugar-water solution, what is the solvent?", ["Water", "Sugar", "The glass", "The air"], 0, "The solvent is the substance that dissolves the solute."),
+          Q("What describes a homogeneous mixture?", ["It has a uniform composition throughout", "Its parts are always visible", "It contains only one atom", "It must be a solid"], 0, "A homogeneous mixture is evenly mixed at the scale being considered."),
+          Q("What happens at a liquid's boiling point?", ["The liquid changes into gas throughout the liquid", "The liquid becomes a solid", "The liquid turns into a new element", "The liquid loses all its particles"], 0, "Boiling changes a liquid into gas as vapor forms throughout the liquid."),
+          Q("How are elements combined in a pure compound?", ["In a fixed ratio", "In any ratio without changing the compound", "Only by being stirred together", "Without any chemical bonds"], 0, "A compound has a definite composition and fixed ratio of elements.")
+        ]
+      }
+    ],
+    [
+      { title: "Reactions, acids, and bases", description: "Recognize reactants, pH, and how atoms behave in reactions.", questions: [] },
+      {
+        title: "Reaction energy and rates",
+        description: "Explore products, heat changes, oxidation, indicators, and catalysts.",
+        questions: [
+          Q("What are products in a chemical reaction?", ["The substances formed", "The substances present only before reaction", "The glassware used", "The atoms that disappear"], 0, "Products are the new substances made in a chemical reaction."),
+          Q("What does an exothermic reaction do to its surroundings?", ["Releases heat", "Always freezes them", "Absorbs all nearby light", "Removes their atoms"], 0, "Exothermic reactions transfer energy, often as heat, to their surroundings."),
+          Q("Rusting iron is an example of what kind of process?", ["Oxidation", "Condensation", "Melting", "Filtration"], 0, "Rust forms as iron reacts with oxygen in an oxidation process."),
+          Q("What can an acid-base indicator show?", ["Whether a solution is acidic or basic by changing color", "The mass of a solid", "The number of neutrons in an atom", "The speed of sound"], 0, "Many indicators change color depending on a solution's pH."),
+          Q("What does a catalyst do in a chemical reaction?", ["Speeds up the reaction without being used up", "Becomes the only product", "Stops all particles moving", "Changes the element's proton count"], 0, "A catalyst increases reaction rate and is not consumed by the reaction.")
+        ]
+      }
+    ]
+  ]
+};
+additionalTracks.forEach(track => {
+  track.topics.forEach((topic, topicIndex) => {
+    const subtopics = subjectSubtopics[track.id][topicIndex];
+    subtopics[0].questions = topic.questions;
+    topic.subtopics = subtopics;
+    delete topic.questions;
+  });
+});
+let selectedTrackId = "web";
+
+const rewards = [
+  "Choose a class song",
+  "Pick a fun brain break",
+  "Be quiz host",
+  "Choose a classroom game",
+  "Earn a bonus sticker"
+];
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const trophies = Array.isArray(saved.trophies) ? saved.trophies : [];
+    const completed = Array.isArray(saved.completed) ? saved.completed : [];
+    const unlockedTopics = Array.isArray(saved.unlockedTopics)
+      ? saved.unlockedTopics
+      : [0, ...completed.flatMap(i => [i, i + 1])]
+          .filter(i => Number.isInteger(i) && i >= 0 && i < topics.length);
+    const savedSpinUsage = saved.spinUsage && typeof saved.spinUsage === "object"
+      ? saved.spinUsage : {};
+    const spinUsage = {};
+    [{ id: "web" }, ...additionalTracks].forEach(track => {
+      const savedWallet = savedSpinUsage[track.id];
+      spinUsage[track.id] = {
+        spent: Number.isInteger(savedWallet?.spent) && savedWallet.spent >= 0
+          ? savedWallet.spent : track.id === "web" && Number.isInteger(saved.spins) ? Math.max(0, saved.spins) : 0,
+        bonus: Number.isInteger(savedWallet?.bonus) && savedWallet.bonus >= 0
+          ? savedWallet.bonus : track.id === "web" && Number.isInteger(saved.bonusSpins) ? Math.max(0, saved.bonusSpins) : 0
+      };
+    });
+    const spinHistory = Array.isArray(saved.spinHistory)
+      ? saved.spinHistory
+      : (Array.isArray(saved.prizes) ? saved.prizes.map(prize => ({
+          trackId: "web",
+          trackTitle: "Web development",
+          prize,
+          spunAt: null
+        })) : []);
+return {
+  completed,
+  unlockedTopics: [...new Set([0, ...unlockedTopics])],
+  trophies,
+  claimedTrophies: Array.isArray(saved.claimedTrophies)
+    ? saved.claimedTrophies : [...trophies],
+  summaryCooldowns: saved.summaryCooldowns && typeof saved.summaryCooldowns === "object"
+    ? saved.summaryCooldowns : {},
+  activeQuiz: saved.activeQuiz && typeof saved.activeQuiz === "object"
+    ? saved.activeQuiz : null,
+  spins: 0,
+  bonusSpins: 0,
+  prizes: Array.isArray(saved.prizes) ? saved.prizes : [],
+  spinUsage,
+  spinHistory,
+  quizHistory: Array.isArray(saved.quizHistory) ? saved.quizHistory : [],
+  leaderboardHistory: Array.isArray(saved.leaderboardHistory) ? saved.leaderboardHistory : [],
+  leaderboardSnapshots: saved.leaderboardSnapshots && typeof saved.leaderboardSnapshots === "object"
+    ? saved.leaderboardSnapshots : {},
+  adminAwards: Array.isArray(saved.adminAwards)
+    ? saved.adminAwards.filter(award => award && typeof award.subjectId === "string"
+      && typeof award.reason === "string" && award.reason.trim())
+    : [],
+  popTrophy: saved.popTrophy === true,
+  popTrophyClaimed: saved.popTrophyClaimed === true,
+  popTrophy2: saved.popTrophy2 === true,
+  popTrophyClaimed2: saved.popTrophyClaimed2 === true,
+  popQuizAdminUnlocked: saved.popQuizAdminUnlocked === true,
+  popQuiz2AdminUnlocked: saved.popQuiz2AdminUnlocked === true,
+  questionBanks: saved.questionBanks && typeof saved.questionBanks === "object" && !Array.isArray(saved.questionBanks)
+    ? saved.questionBanks : {},
+  trackProgress: saved.trackProgress && typeof saved.trackProgress === "object"
+    ? saved.trackProgress : {}
+};
+  } catch {
+    return { completed: [], unlockedTopics: [0], trophies: [], claimedTrophies: [], summaryCooldowns: {}, activeQuiz: null, spins: 0, bonusSpins: 0, prizes: [], spinUsage: {}, spinHistory: [], quizHistory: [], leaderboardHistory: [], leaderboardSnapshots: {}, adminAwards: [], popTrophy: false, popTrophyClaimed: false, popTrophy2: false, popTrophyClaimed2: false, popQuizAdminUnlocked: false, popQuiz2AdminUnlocked: false, questionBanks: {}, trackProgress: {} };
+  }
+}
+
+let state = loadState();
+if (state.activeQuiz && additionalTracks.some(track => track.id === state.activeQuiz.trackId)) {
+  selectedTrackId = state.activeQuiz.trackId;
+}
+let quiz = null;
+let confettiPending = false;
+const app = document.getElementById("app");
+
+function save() {
+  recordLeaderboardSnapshots();
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function saveActiveQuiz() {
+  const completedPractice = quiz && (
+    (quiz.mode === "practice" || quiz.mode === "subject-practice")
+    && quiz.index >= quiz.questions.length
+  );
+  if (!quiz || quiz.phase === "results" || completedPractice) {
+    state.activeQuiz = null;
+  } else {
+    state.activeQuiz = {
+      mode: quiz.mode,
+      title: quiz.title,
+      trackId: quiz.trackId,
+      trackTitle: quiz.trackTitle,
+      popStage: quiz.popStage,
+      topicIndex: quiz.topicIndex,
+      subtopicIndex: quiz.subtopicIndex,
+      index: quiz.index,
+      score: quiz.score,
+      selected: quiz.selected,
+      submitted: quiz.submitted,
+      phase: quiz.phase,
+      questions: quiz.questions
+    };
+  }
+  save();
+}
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, ch =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function shuffleQuestionSet(questions) {
+  return shuffle(questions).map(question => {
+    const choices = shuffle(question.choices.map((choice, index) => ({
+      choice,
+      correct: index === question.answer
+    })));
+    return {
+      ...question,
+      choices: choices.map(item => item.choice),
+      answer: choices.findIndex(item => item.correct)
+    };
+  });
+}
+function getTrackProgress(trackId) {
+  if (trackId === "web") return state;
+  let progress = state.trackProgress[trackId];
+  if (!progress || typeof progress !== "object" || Array.isArray(progress)) {
+    progress = state.trackProgress[trackId] = {
+      completed: [],
+      unlockedTopics: [0],
+      trophies: [],
+      claimedTrophies: [],
+      summaryCooldowns: {},
+      popTrophy: false,
+      popTrophyClaimed: false,
+      popQuizAdminUnlocked: false
+    };
+  }
+  if (!Array.isArray(progress.completed)) progress.completed = [];
+  if (!Array.isArray(progress.unlockedTopics)) progress.unlockedTopics = [0];
+  if (!progress.unlockedTopics.includes(0)) progress.unlockedTopics.unshift(0);
+  if (!Array.isArray(progress.trophies)) progress.trophies = [];
+  if (!Array.isArray(progress.claimedTrophies)) progress.claimedTrophies = [];
+  if (!progress.summaryCooldowns || typeof progress.summaryCooldowns !== "object") progress.summaryCooldowns = {};
+  return progress;
+}
+function getTrackTopics(trackId) {
+  if (trackId === "web") return topics;
+  return additionalTracks.find(track => track.id === trackId)?.topics || [];
+}
+function getQuestionBankInfo(trackId, type, topicIndex, subtopicIndex, popStage) {
+  const selectedTopics = getTrackTopics(trackId);
+  if (type === "subtopic") {
+    const topic = selectedTopics[topicIndex];
+    const subtopic = topic?.subtopics[subtopicIndex];
+    if (!subtopic) return null;
+    return {
+      id: `${trackId}:subtopic:${topicIndex}:${subtopicIndex}`,
+      title: `${topic.title} · ${subtopic.title} subtopic quiz`,
+      questions: subtopic.questions,
+      questionCount: subtopic.questions.length
+    };
+  }
+  if (type === "summary") {
+    const topic = selectedTopics[topicIndex];
+    if (!topic) return null;
+    const questions = topic.subtopics.flatMap(subtopic => subtopic.questions);
+    return {
+      id: `${trackId}:summary:${topicIndex}`,
+      title: `${topic.title} summary quiz`,
+      questions,
+      questionCount: questions.length
+    };
+  }
+  if (type === "pop") {
+    if (trackId === "web") {
+      if (popStage !== 1 && popStage !== 2) return null;
+      const startIndex = popStage === 2 ? 3 : 0;
+      const questions = topics.slice(startIndex, startIndex + 3)
+        .flatMap(topic => topic.subtopics.flatMap(subtopic => subtopic.questions));
+      return {
+        id: `web:pop:${popStage}`,
+        title: `Topics ${popStage === 2 ? "4-6" : "1-3"} pop quiz`,
+        questions,
+        questionCount: 15
+      };
+    }
+    if (!selectedTopics.length) return null;
+    const questions = selectedTopics.flatMap(topic =>
+      topic.subtopics.flatMap(subtopic => subtopic.questions)
+    );
+    return {
+      id: `${trackId}:pop`,
+      title: `${additionalTracks.find(track => track.id === trackId).title} pop quiz`,
+      questions,
+      questionCount: 15
+    };
+  }
+  return null;
+}
+function isValidQuestion(question) {
+  return Boolean(question && typeof question.question === "string" && question.question.trim()
+    && Array.isArray(question.choices) && question.choices.length === 4
+    && question.choices.every(choice => typeof choice === "string" && choice.trim())
+    && Number.isInteger(question.answer) && question.answer >= 0 && question.answer < 4
+    && typeof question.explanation === "string" && question.explanation.trim());
+}
+function getQuestionBank(info) {
+  if (!state.questionBanks || typeof state.questionBanks !== "object" || Array.isArray(state.questionBanks)) {
+    state.questionBanks = {};
+  }
+  if (!Array.isArray(state.questionBanks[info.id])) {
+    state.questionBanks[info.id] = info.questions.map(question => ({
+      ...question,
+      choices: [...question.choices]
+    }));
+  }
+  const bank = state.questionBanks[info.id];
+  if (!bank.every(isValidQuestion)) {
+    throw new Error(`Question bank "${info.title}" contains invalid question data.`);
+  }
+  return bank;
+}
+function drawRandomQuizQuestions(info) {
+  const bank = getQuestionBank(info);
+  return shuffleQuestionSet(bank).slice(0, Math.min(info.questionCount, bank.length));
+}
+function isPopQuizUnlocked(stage) {
+  const requiredTopics = stage === 1 ? [0, 1, 2] : stage === 2 ? [3, 4, 5] : [];
+  const adminUnlocked = stage === 1
+    ? state.popQuizAdminUnlocked
+    : stage === 2 && state.popQuiz2AdminUnlocked;
+  return requiredTopics.length > 0
+    && (adminUnlocked || requiredTopics.every(index => state.completed.includes(index)));
+}
+function isSubjectPopQuizUnlocked(trackId) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  if (!track) return false;
+  const progress = getTrackProgress(trackId);
+  return progress.popQuizAdminUnlocked === true
+    || track.topics.every((_, index) => progress.unlockedTopics.includes(index));
+}
+function totalTopicTrophies() {
+  return state.trophies.length + additionalTracks.reduce((total, track) => {
+    const progress = state.trackProgress[track.id];
+    return total + (progress && Array.isArray(progress.trophies) ? progress.trophies.length : 0);
+  }, 0);
+}
+function totalTrophyCount() {
+  return spinSubjects().reduce((total, subject) => total + trophyCountFor(subject.id), 0);
+}
+function adminAwardsFor(trackId) {
+  return state.adminAwards.filter(award => award.subjectId === trackId);
+}
+function spinSubjects() {
+    return [{ id: "web", title: "Web development" }, ...additionalTracks.map(track => ({
+      id: track.id,
+      title: track.title
+    }))];
+}
+function getSpinWallet(trackId) {
+    if (!state.spinUsage || typeof state.spinUsage !== "object") state.spinUsage = {};
+    const wallet = state.spinUsage[trackId];
+    if (!wallet || typeof wallet !== "object") {
+      state.spinUsage[trackId] = { spent: 0, bonus: 0 };
+    }
+    const current = state.spinUsage[trackId];
+    if (!Number.isInteger(current.spent) || current.spent < 0) current.spent = 0;
+    if (!Number.isInteger(current.bonus) || current.bonus < 0) current.bonus = 0;
+    return current;
+}
+function availableSpins(trackId) {
+    const availableFor = id => {
+      const wallet = getSpinWallet(id);
+      const earned = Math.floor(trophyCountFor(id) / TROPHIES_PER_SPIN);
+      return Math.max(0, earned - wallet.spent) + wallet.bonus;
+    };
+    return trackId ? availableFor(trackId) : spinSubjects().reduce((total, subject) => total + availableFor(subject.id), 0);
+}
+function trophyCountFor(trackId) {
+    if (trackId === "web") {
+      return state.trophies.length + Number(state.popTrophy) + Number(state.popTrophy2)
+        + adminAwardsFor(trackId).length;
+    }
+    const progress = getTrackProgress(trackId);
+    return progress.trophies.length + Number(progress.popTrophy) + adminAwardsFor(trackId).length;
+}
+function quizRecordsFor(trackId) {
+    return Array.isArray(state.quizHistory)
+      ? state.quizHistory.filter(record => record && record.trackId === trackId
+        && Number.isFinite(record.score) && Number.isFinite(record.total) && record.total > 0)
+      : [];
+}
+function hasCompletedSubtopic(trackId, topicIndex, subtopicIndex) {
+    const quizId = `${trackId}:subtopic:${topicIndex}:${subtopicIndex}`;
+    return Array.isArray(state.quizHistory)
+      && state.quizHistory.some(record => record && record.quizId === quizId);
+}
+function hasCompletedAllSubtopics(trackId, topicIndex) {
+    const topic = getTrackTopics(trackId)[topicIndex];
+    return Boolean(topic && topic.subtopics.length > 0
+      && topic.subtopics.every((_, subtopicIndex) =>
+        hasCompletedSubtopic(trackId, topicIndex, subtopicIndex)));
+}
+function averageQuizScore(trackId) {
+    const records = quizRecordsFor(trackId);
+    if (!records.length) return 0;
+    const average = records.reduce((sum, record) => sum + record.score / record.total * 100, 0) / records.length;
+    return Math.round(average * 100) / 100;
+}
+function recordLeaderboardSnapshots() {
+    if (!Array.isArray(state.leaderboardHistory)) state.leaderboardHistory = [];
+    if (!state.leaderboardSnapshots || typeof state.leaderboardSnapshots !== "object") {
+      state.leaderboardSnapshots = {};
+    }
+    spinSubjects().forEach(subject => {
+      const records = quizRecordsFor(subject.id);
+      const current = {
+        spins: availableSpins(subject.id),
+        trophies: trophyCountFor(subject.id),
+        average: averageQuizScore(subject.id),
+        averageAttempts: records.length
+      };
+      const previous = state.leaderboardSnapshots[subject.id];
+      ["spins", "trophies", "average"].forEach(metric => {
+        const changed = previous && (
+          current[metric] !== previous[metric]
+          || (metric === "average" && current.averageAttempts !== previous.averageAttempts)
+        );
+        if (changed && (current[metric] > 0 || (metric === "average" && current.averageAttempts > 0))) {
+          state.leaderboardHistory.push({
+            subjectId: subject.id,
+            metric,
+            value: current[metric],
+            at: Date.now()
+          });
+        }
+      });
+      state.leaderboardSnapshots[subject.id] = current;
+    });
+}
+function firstValueReachedAt(subjectId, metric, value) {
+    const matches = state.leaderboardHistory.filter(event =>
+      event && event.subjectId === subjectId && event.metric === metric && event.value === value
+    );
+    if (!matches.length) return null;
+    const times = matches.map(event => Number(event.at)).filter(Number.isFinite);
+    return times.length ? Math.min(...times) : null;
+}
+function leaderboardTable(metric, title, displayValue) {
+    const rows = spinSubjects().map((subject, index) => {
+      const value = metric === "spins"
+        ? availableSpins(subject.id)
+        : metric === "trophies"
+          ? trophyCountFor(subject.id)
+          : averageQuizScore(subject.id);
+      return {
+        subject,
+        index,
+        value,
+        firstAt: firstValueReachedAt(subject.id, metric, value)
+      };
+    }).sort((a, b) => {
+      if (a.value !== b.value) return b.value - a.value;
+      if (a.firstAt !== b.firstAt) {
+        if (a.firstAt === null) return 1;
+        if (b.firstAt === null) return -1;
+        return a.firstAt - b.firstAt;
+      }
+      return a.index - b.index;
+    });
+    return `<section class="panel">
+      <h2>${title}</h2>
+      <div style="overflow-x:auto">
+        <table style="width:100%; border-collapse:collapse; text-align:left">
+          <thead><tr><th>Rank</th><th>Subject</th><th>${title}</th><th>First reached</th></tr></thead>
+          <tbody>${rows.map((row, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${escapeHtml(row.subject.title)}</td>
+              <td>${displayValue(row.value)}</td>
+              <td>${row.firstAt === null ? "—" : escapeHtml(new Date(row.firstAt).toLocaleString())}</td>
+            </tr>`).join("")}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+const SUMMARY_COOLDOWN_MS = 30 * 60 * 1000;
+function summaryCooldownRemaining(topicIndex, trackId = "web") {
+  const failedAt = Number(getTrackProgress(trackId).summaryCooldowns[topicIndex]);
+  if (!Number.isFinite(failedAt)) return 0;
+  return Math.max(0, SUMMARY_COOLDOWN_MS - (Date.now() - failedAt));
+}
+function formatCooldown(milliseconds) {
+  const minutes = Math.ceil(milliseconds / 60000);
+  return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+function frame(content) {
+  const quizOptions = [
+    `<option value="web" ${selectedTrackId === "web" ? "selected" : ""}>Web development</option>`,
+    ...additionalTracks.map(track =>
+      `<option value="${track.id}" ${selectedTrackId === track.id ? "selected" : ""}>${escapeHtml(track.title)}</option>`
+    )
+  ].join("");
+  app.innerHTML = `<div class="topbar"><span class="brand">✦ BRIGHTPATH</span>
+    <div class="topbar-actions">
+      <select class="quiz-picker" aria-label="Choose a quiz track" onchange="selectQuizTrack(this.value)">
+        ${quizOptions}
+      </select>
+      <button class="quiet" onclick="showCurrentTrackMap()">Game map</button>
+    </div></div>${content}`;
+}
+
+function launchConfetti() {
+  confettiPending = false;
+  document.querySelector(".confetti-layer")?.remove();
+
+  const colors = ["#4f46e5", "#14b8a6", "#f59e0b", "#ec4899", "#22c55e", "#60a5fa"];
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  layer.setAttribute("aria-hidden", "true");
+
+  for (let i = 0; i < 90; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${Math.random() * 100}vw`;
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.setProperty("--duration", `${2.6 + Math.random() * 2}s`);
+    piece.style.setProperty("--delay", `${Math.random() * .5}s`);
+    piece.style.setProperty("--drift", `${-120 + Math.random() * 240}px`);
+    piece.style.setProperty("--spin", `${360 + Math.random() * 720}deg`);
+    layer.appendChild(piece);
+  }
+
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 5200);
+}
+
+function showHome() {
+  frame(`<section class="hero"><div class="hero-card">
+    <div class="thumbnail" aria-label="Animated colorful learning planet">
+      <div class="orbit"></div><div class="planet">🪐</div>
+    </div>
+    <div class="brand">LEARN • PLAY • GROW</div>
+    <h1>Your next bright idea starts here.</h1>
+    <p>Explore subtopics, pass the tests, collect trophies, and earn classroom rewards.</p>
+    ${state.activeQuiz
+      ? `<button class="primary" onclick="resumeActiveQuiz()">▶ Resume quiz</button>
+       <button class="secondary" onclick="showLeaderboard()">Leaderboard</button>
+         <button class="quiet" onclick="showAdminLogin()">Admin</button>`
+      : `<button class="primary" onclick="showCurrentTrackMap()">▶ Play</button>
+       <button class="secondary" onclick="showLeaderboard()">Leaderboard</button>
+         <button class="secondary" onclick="showAdminLogin()">Admin</button>`}
+  </div></section>`);
+}
+
+function resumeActiveQuiz() {
+  if (!state.activeQuiz) {
+    showMap();
+    return;
+  }
+  quiz = {
+    ...state.activeQuiz,
+    questions: Array.isArray(state.activeQuiz.questions) ? state.activeQuiz.questions : []
+  };
+  selectedTrackId = quiz.trackId || "web";
+  if (!quiz.questions.length) {
+    state.activeQuiz = null;
+    save();
+    showMap();
+    return;
+  }
+  renderQuiz();
+}
+
+function showMap() {
+  selectedTrackId = "web";
+  const trophyIcons = ["🏆", "🏅", "🌟", "🎓", "📚", "🚀"];
+  let trailIndex = 0;
+
+  const path = topics.map((topic, i) => {
+    const unlocked = state.unlockedTopics.includes(i);
+    const completed = state.completed.includes(i) || state.claimedTrophies.includes(i);
+    const icon = trophyIcons[i % trophyIcons.length];
+
+    const subtopicRows = topic.subtopics.map((subtopic, si) => {
+      const side = trailIndex++ % 2 === 0 ? "left" : "right";
+      const subtopicCompleted = hasCompletedSubtopic("web", i, si);
+      return `<div class="trail-row ${side}">
+        <div class="trail-node">
+          <strong>${i + 1}.${si + 1} ${escapeHtml(subtopic.title)}</strong>
+          <div class="muted">5 questions</div>
+          <button class="${subtopicCompleted ? "completed" : unlocked ? "primary" : "quiet"}"
+            ${unlocked ? `onclick="startPractice(${i},${si})"` : "disabled"}>
+            ${subtopicCompleted
+              ? `<span class="completed-label">Completed!</span><span class="completed-hover-label">Try again?</span>`
+              : unlocked ? "Start subtopic" : "Locked"}
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+
+    const trophySide = trailIndex++ % 2 === 0 ? "left" : "right";
+    return `<header class="topic-heading">
+        <h2>Topic ${i + 1}: ${escapeHtml(topic.title)}</h2>
+        <p>${escapeHtml(topic.description)}</p>
+        ${unlocked && hasCompletedAllSubtopics("web", i) ? `<div class="actions">
+          <button class="secondary" onclick="startSummary(${i})">Start summary test</button>
+        </div>` : ""}
+        <details class="topic-dropdown">
+          <summary>Show all subtopics (${topic.subtopics.length})</summary>
+          <div class="dropdown-list">
+            ${topic.subtopics.map((subtopic, si) => `
+              <button class="secondary"
+                ${unlocked ? `onclick="startPractice(${i},${si})"` : "disabled"}>
+                ${i + 1}.${si + 1} ${escapeHtml(subtopic.title)} — 5 questions
+              </button>`).join("")}
+          </div>
+        </details>
+      </header>
+      ${subtopicRows}
+      <div class="trail-row ${trophySide}">
+        <div class="trail-node trophy-node ${completed ? "trophy-unlocked" : "trophy-locked"}">
+          <span class="trophy-icon" aria-hidden="true">${icon}</span>
+          <strong>${completed ? "Trophy unlocked!" : "Topic trophy"}</strong>
+          <div class="muted">${completed ? "Full color — topic passed" : "Silhouette — pass the 10-question test"}</div>
+        </div>
+      </div>`
+      + (i === 2 && isPopQuizUnlocked(1)
+        ? `<section class="panel pop-quiz-card"><h2>${state.popTrophyClaimed ? "🌟 Topics 1-3 pop trophy earned!" : "🎲 Topics 1-3 pop quiz unlocked!"}</h2>
+            <p>Try 15 shuffled questions from Topics 1-3. Pass with 13/15 or higher to earn a big trophy.</p>
+            <button class="primary" onclick="startPopQuiz(1)">Start pop quiz</button>
+          </section>`
+        : "")
+      + (i === 5 && isPopQuizUnlocked(2)
+        ? `<section class="panel pop-quiz-card"><h2>${state.popTrophyClaimed2 ? "🌟 Topics 4-6 pop trophy earned!" : "🎲 Topics 4-6 pop quiz unlocked!"}</h2>
+            <p>Try 15 shuffled questions from Topics 4-6. Pass with 13/15 or higher to earn a big trophy.</p>
+            <button class="primary" onclick="startPopQuiz(2)">Start pop quiz</button>
+          </section>`
+        : "");
+  }).join("");
+
+  frame(`<h1>Your learning trail</h1>
+    <p class="muted">Follow the bubbles through each subtopic. Completing a summary test unlocks the next topic; score 8/10 or higher to earn its trophy.</p>
+    <section class="trail">${path}</section>
+    <div class="actions">
+      <button class="secondary" onclick="showTrophies()">🏆 Trophy case (${totalTrophyCount()})</button>
+      <button class="secondary" onclick="showWheel()">🎡 Reward wheel (${availableSpins()} spins)</button>
+      <button class="secondary" onclick="showLeaderboard()">🏅 Leaderboard</button>
+      <button class="quiet" onclick="showAdminLogin()">Admin</button>
+    </div>`);
+  if (confettiPending) launchConfetti();
+}
+
+function selectQuizTrack(trackId) {
+  if (trackId === "web") {
+    showMap();
+    return;
+  }
+  if (additionalTracks.some(track => track.id === trackId)) {
+    showSubjectTrack(trackId);
+  }
+}
+function showCurrentTrackMap() {
+  if (selectedTrackId === "web") showMap();
+  else showSubjectTrack(selectedTrackId);
+}
+function showSubjectTrack(trackId) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  if (!track) return;
+  selectedTrackId = track.id;
+  const progress = getTrackProgress(trackId);
+  const trophyIcons = ["🏆", "🏅", "🌟"];
+  let trailIndex = 0;
+
+  const path = track.topics.map((topic, i) => {
+    const unlocked = progress.unlockedTopics.includes(i);
+    const completed = progress.completed.includes(i) || progress.claimedTrophies.includes(i);
+    const subtopicRows = topic.subtopics.map((subtopic, si) => {
+      const side = trailIndex++ % 2 === 0 ? "left" : "right";
+      const subtopicCompleted = hasCompletedSubtopic(track.id, i, si);
+      return `<div class="trail-row ${side}">
+        <div class="trail-node">
+          <strong>${i + 1}.${si + 1} ${escapeHtml(subtopic.title)}</strong>
+          <div class="muted">5 questions</div>
+          <button class="${subtopicCompleted ? "completed" : unlocked ? "primary" : "quiet"}"
+            ${unlocked ? `onclick="startSubjectQuiz('${track.id}', ${i}, ${si})"` : "disabled"}>
+            ${subtopicCompleted
+              ? `<span class="completed-label">Completed!</span><span class="completed-hover-label">Try again?</span>`
+              : unlocked ? "Start subtopic" : "Locked"}
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+    const trophySide = trailIndex++ % 2 === 0 ? "left" : "right";
+    const popQuiz = i === track.topics.length - 1
+      && isSubjectPopQuizUnlocked(track.id)
+      ? `<section class="panel pop-quiz-card">
+          <h2>${progress.popTrophyClaimed ? "🌟 Pop quiz trophy earned!" : `🎲 ${escapeHtml(track.title)} pop quiz unlocked!`}</h2>
+          <p>Try 15 shuffled questions from all three topics. Pass with 13/15 or higher to earn a big trophy.</p>
+          <button class="primary" onclick="startSubjectPopQuiz('${track.id}')">Start pop quiz</button>
+        </section>`
+      : "";
+
+    return `<header class="topic-heading">
+        <h2>Topic ${i + 1}: ${escapeHtml(topic.title)}</h2>
+        <p>${escapeHtml(topic.description)}</p>
+        ${unlocked && hasCompletedAllSubtopics(track.id, i) ? `<div class="actions">
+          <button class="secondary" onclick="startSubjectSummary('${track.id}', ${i})">Start summary test</button>
+        </div>` : ""}
+        <details class="topic-dropdown">
+          <summary>Show all subtopics (${topic.subtopics.length})</summary>
+          <div class="dropdown-list">
+            ${topic.subtopics.map((subtopic, si) => `
+              <button class="secondary"
+                ${unlocked ? `onclick="startSubjectQuiz('${track.id}', ${i}, ${si})"` : "disabled"}>
+                ${i + 1}.${si + 1} ${escapeHtml(subtopic.title)} — 5 questions
+              </button>`).join("")}
+          </div>
+        </details>
+      </header>
+      ${subtopicRows}
+      <div class="trail-row ${trophySide}">
+        <div class="trail-node trophy-node ${completed ? "trophy-unlocked" : "trophy-locked"}">
+          <span class="trophy-icon" aria-hidden="true">${trophyIcons[i % trophyIcons.length]}</span>
+          <strong>${completed ? "Trophy unlocked!" : "Topic trophy"}</strong>
+          <div class="muted">${completed ? "Full color — topic passed" : "Silhouette — pass the 10-question test"}</div>
+        </div>
+      </div>
+      ${popQuiz}`;
+  }).join("");
+
+  frame(`<h1>${escapeHtml(track.title)} learning trail</h1>
+    <p class="muted">${escapeHtml(track.description)} Completing a summary test unlocks the next topic; score 8/10 or higher to earn its trophy.</p>
+    <section class="trail">${path}</section>
+    <div class="actions">
+      <button class="secondary" onclick="showTrophies()">🏆 Trophy case (${totalTrophyCount()})</button>
+      <button class="secondary" onclick="showWheel()">🎡 Reward wheel (${availableSpins()} spins)</button>
+      <button class="secondary" onclick="showLeaderboard()">🏅 Leaderboard</button>
+      <button class="quiet" onclick="showHome()">Home</button>
+    </div>`);
+  if (confettiPending) launchConfetti();
+}
+function resetSubjectTopicProgress(trackId, topicIndex) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  if (!track || !Number.isInteger(topicIndex) || topicIndex < 0 || topicIndex >= track.topics.length) return;
+  const confirmed = window.confirm(
+    `Reset all quiz progress for ${track.title}, Topic ${topicIndex + 1}? Trophies from this point onward will be removed from the trophy case, but remain earned on the map.`
+  );
+  if (!confirmed) return;
+
+  const progress = getTrackProgress(trackId);
+  progress.completed = progress.completed.filter(index => index < topicIndex);
+  progress.trophies = progress.trophies.filter(index => index < topicIndex);
+  progress.unlockedTopics = progress.unlockedTopics.filter(index => index < topicIndex);
+  if (!progress.unlockedTopics.includes(0)) progress.unlockedTopics.push(0);
+  Object.keys(progress.summaryCooldowns).forEach(index => {
+    if (Number(index) >= topicIndex) delete progress.summaryCooldowns[index];
+  });
+  if ((quiz && quiz.trackId === trackId && quiz.topicIndex >= topicIndex)
+      || (state.activeQuiz && state.activeQuiz.trackId === trackId && state.activeQuiz.topicIndex >= topicIndex)) {
+    quiz = null;
+    state.activeQuiz = null;
+  }
+  save();
+  showSubjectTrack(trackId);
+}
+
+function startPractice(topicIndex, subtopicIndex) {
+  const topic = topics[topicIndex];
+  const bankInfo = getQuestionBankInfo("web", "subtopic", topicIndex, subtopicIndex);
+  if (!topic || !bankInfo) return;
+  quiz = {
+    mode: "practice", topicIndex, subtopicIndex, index: 0, score: 0,
+    selected: null, submitted: false,
+    questions: drawRandomQuizQuestions(bankInfo)
+  };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function startSummary(topicIndex, allowLocked = false) {
+  const topic = topics[topicIndex];
+  if (!topic || (!allowLocked
+      && (!state.unlockedTopics.includes(topicIndex) || !hasCompletedAllSubtopics("web", topicIndex)))) return;
+  const cooldownRemaining = allowLocked ? 0 : summaryCooldownRemaining(topicIndex);
+  if (cooldownRemaining > 0) {
+    alert(`Please wait ${formatCooldown(cooldownRemaining)} before retrying this summary test.`);
+    return;
+  }
+  const bankInfo = getQuestionBankInfo("web", "summary", topicIndex);
+  const questions = bankInfo ? drawRandomQuizQuestions(bankInfo) : [];
+  if (!questions.length) return;
+  quiz = { mode: "summary", topicIndex, index: 0, score: 0, selected: null,
+    submitted: false, questions };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function startPopQuiz(popStage = 1, allowLocked = false) {
+  if (!allowLocked && !isPopQuizUnlocked(popStage)) return;
+  const bankInfo = getQuestionBankInfo("web", "pop", null, null, popStage);
+  const questions = bankInfo ? drawRandomQuizQuestions(bankInfo) : [];
+  if (!questions.length) return;
+  quiz = { mode: "pop", popStage, topicIndex: -1, index: 0, score: 0, selected: null,
+    submitted: false, questions };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function startSubjectQuiz(trackId, topicIndex, subtopicIndex, allowLocked = false) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  const topic = track?.topics[topicIndex];
+  const subtopic = topic?.subtopics[subtopicIndex];
+  if (!track || !topic || !subtopic
+      || (!allowLocked && !getTrackProgress(trackId).unlockedTopics.includes(topicIndex))) return;
+  const bankInfo = getQuestionBankInfo(trackId, "subtopic", topicIndex, subtopicIndex);
+  if (!bankInfo) return;
+
+  selectedTrackId = track.id;
+  quiz = {
+    mode: "subject-practice", trackId, trackTitle: track.title,
+    title: `${track.title} · ${topic.title}`, topicIndex, subtopicIndex, index: 0, score: 0,
+    selected: null, submitted: false, questions: drawRandomQuizQuestions(bankInfo)
+  };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function startSubjectSummary(trackId, topicIndex, allowLocked = false) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  const topic = track?.topics[topicIndex];
+  if (!track || !topic
+      || (!allowLocked && (!getTrackProgress(trackId).unlockedTopics.includes(topicIndex)
+        || !hasCompletedAllSubtopics(trackId, topicIndex)))) return;
+
+  const cooldownRemaining = allowLocked ? 0 : summaryCooldownRemaining(topicIndex, trackId);
+  if (cooldownRemaining > 0) {
+    alert(`Please wait ${formatCooldown(cooldownRemaining)} before retrying this summary test.`);
+    return;
+  }
+  const bankInfo = getQuestionBankInfo(trackId, "summary", topicIndex);
+  const questions = bankInfo ? drawRandomQuizQuestions(bankInfo) : [];
+  if (!questions.length) return;
+  selectedTrackId = track.id;
+  quiz = {
+    mode: "subject-summary", trackId, trackTitle: track.title,
+    title: `${track.title} · ${topic.title} summary test`, topicIndex, index: 0, score: 0,
+    selected: null, submitted: false, questions
+  };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function startSubjectPopQuiz(trackId, allowLocked = false) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  if (!track || (!allowLocked && !isSubjectPopQuizUnlocked(trackId))) return;
+
+  selectedTrackId = track.id;
+  const bankInfo = getQuestionBankInfo(trackId, "pop");
+  const questions = bankInfo ? drawRandomQuizQuestions(bankInfo) : [];
+  if (!questions.length) return;
+  quiz = {
+    mode: "subject-pop", trackId, trackTitle: track.title,
+    title: `${track.title} pop quiz`, topicIndex: -1, index: 0, score: 0,
+    selected: null, submitted: false, questions
+  };
+  saveActiveQuiz();
+  renderQuiz();
+}
+function renderQuiz() {
+  if (quiz.phase === "explanation") {
+    renderExplanation();
+    return;
+  }
+  if (quiz.mode === "practice" && quiz.index >= quiz.questions.length) {
+    renderSubtopicComplete();
+    return;
+  }
+  if (quiz.mode === "subject-practice" && quiz.index >= quiz.questions.length) {
+    renderSubjectSubtopicComplete();
+    return;
+  }
+  if (quiz.phase === "results") {
+    renderResults();
+    return;
+  }
+
+  const q = quiz.questions[quiz.index];
+  const total = quiz.questions.length;
+  const topic = quiz.mode === "pop"
+    ? quiz.popStage === 2 ? "Topics 4-6 pop quiz" : "Topics 1-3 pop quiz"
+    : quiz.title || topics[quiz.topicIndex].title;
+  const isPractice = quiz.mode === "practice" || quiz.mode === "subject-practice";
+  const position = isPractice
+    ? `${quiz.topicIndex + 1}.${quiz.subtopicIndex + 1} · Question ${quiz.index + 1} of 5`
+    : `Question ${quiz.index + 1} of ${total}`;
+  const topicData = quiz.trackId
+    ? getTrackTopics(quiz.trackId)[quiz.topicIndex]
+    : topics[quiz.topicIndex];
+  const subtopic = isPractice
+    ? topicData.subtopics[quiz.subtopicIndex] : null;
+
+  const choices = q.choices.map((choice, i) =>
+    `<label class="choice">
+      <input type="radio" name="answer" value="${i}"
+        ${quiz.selected === i ? "checked" : ""}
+        ${quiz.submitted ? "disabled" : ""}
+        onchange="selectAnswer(${i})">
+      <strong>${"ABCD"[i]}.</strong> ${escapeHtml(choice)}
+    </label>`).join("");
+
+  frame(`<section class="panel">
+    <div class="muted">${escapeHtml(topic)} · ${position}</div>
+    <div class="progress"><div style="width:${(quiz.index / total) * 100}%"></div></div>
+    ${subtopic ? `<h2>${quiz.topicIndex + 1}.${quiz.subtopicIndex + 1} ${escapeHtml(subtopic.title)}</h2>
+      <p>${escapeHtml(subtopic.description)}</p>` : ""}
+    <h2>${escapeHtml(q.question)}</h2>
+    <div class="choices">${choices}</div>
+    <div class="actions">
+      <button class="primary" onclick="submitAnswer()" ${quiz.selected === null ? "disabled" : ""}>Submit answer</button>
+      <button class="quiet" onclick="showCurrentTrackMap()">Exit to map</button>
+    </div>
+  </section>`);
+}
+function selectAnswer(i) {
+  if (!quiz.submitted) {
+    quiz.selected = i;
+    saveActiveQuiz();
+    renderQuiz();
+  }
+}
+function submitAnswer() {
+  if (quiz.selected === null || quiz.submitted) return;
+  quiz.submitted = true;
+  if (quiz.selected === quiz.questions[quiz.index].answer) quiz.score++;
+  quiz.phase = "explanation";
+  saveActiveQuiz();
+  renderQuiz();
+}
+function quizResultId(currentQuiz) {
+  const trackId = currentQuiz.trackId || "web";
+  if (currentQuiz.mode === "practice" || currentQuiz.mode === "subject-practice") {
+    return `${trackId}:subtopic:${currentQuiz.topicIndex}:${currentQuiz.subtopicIndex}`;
+  }
+  if (currentQuiz.mode === "summary" || currentQuiz.mode === "subject-summary") {
+    return `${trackId}:summary:${currentQuiz.topicIndex}`;
+  }
+  if (currentQuiz.mode === "pop") {
+    return `${trackId}:pop:${currentQuiz.popStage === 2 ? 2 : 1}`;
+  }
+  if (currentQuiz.mode === "subject-pop") {
+    return `${trackId}:pop`;
+  }
+  return `${trackId}:${currentQuiz.mode}:${currentQuiz.topicIndex ?? ""}:${currentQuiz.subtopicIndex ?? ""}`;
+}
+function recordQuizResult() {
+  if (!quiz || !quiz.questions.length) return;
+  if (!Array.isArray(state.quizHistory)) state.quizHistory = [];
+  const trackId = quiz.trackId || "web";
+  const quizId = quizResultId(quiz);
+  const result = {
+    quizId,
+    trackId,
+    mode: quiz.mode,
+    topicIndex: quiz.topicIndex,
+    subtopicIndex: quiz.subtopicIndex,
+    popStage: quiz.popStage,
+    title: quiz.title || topics[quiz.topicIndex]?.title || "Quiz",
+    score: quiz.score,
+    total: quiz.questions.length,
+    completedAt: Date.now()
+  };
+  state.quizHistory = state.quizHistory.filter(record => !record || record.quizId !== quizId);
+  state.quizHistory.push(result);
+}
+function nextQuestion() {
+  if (quiz.phase !== "explanation") return;
+
+  const isLast = quiz.index === quiz.questions.length - 1;
+
+  if (!isLast) {
+    quiz.index++;
+    quiz.selected = null;
+    quiz.submitted = false;
+    quiz.phase = null;
+    saveActiveQuiz();
+    renderQuiz();
+    return;
+  }
+
+  recordQuizResult();
+
+  if (quiz.mode === "practice") {
+    quiz.index++;
+    quiz.phase = null;
+    state.activeQuiz = null;
+    save();
+    renderQuiz();
+    return;
+  }
+
+  if (quiz.mode === "subject-practice") {
+    quiz.index++;
+    quiz.phase = null;
+    state.activeQuiz = null;
+    save();
+    renderQuiz();
+    return;
+  }
+
+  if (quiz.mode === "subject-pop") {
+    const progress = getTrackProgress(quiz.trackId);
+    if (quiz.score >= 13 && !progress.popTrophy) {
+      progress.popTrophy = true;
+      if (!progress.popTrophyClaimed) progress.popTrophyClaimed = true;
+      confettiPending = true;
+    }
+    save();
+  }
+
+  if (quiz.mode === "subject-summary") {
+    const progress = getTrackProgress(quiz.trackId);
+    const track = additionalTracks.find(item => item.id === quiz.trackId);
+    const nextTopic = quiz.topicIndex + 1;
+    if (track && nextTopic < track.topics.length && !progress.unlockedTopics.includes(nextTopic)) {
+      progress.unlockedTopics.push(nextTopic);
+    }
+
+    if (quiz.score >= 8) {
+      const trophyAdded = !progress.trophies.includes(quiz.topicIndex);
+      if (!progress.completed.includes(quiz.topicIndex)) progress.completed.push(quiz.topicIndex);
+      if (!progress.claimedTrophies.includes(quiz.topicIndex)) {
+        progress.claimedTrophies.push(quiz.topicIndex);
+      }
+      if (trophyAdded) {
+        progress.trophies.push(quiz.topicIndex);
+        confettiPending = true;
+      }
+      delete progress.summaryCooldowns[quiz.topicIndex];
+      save();
+      if (trophyAdded && availableSpins() > 0) {
+        state.activeQuiz = null;
+        quiz = null;
+        save();
+        showWheel(true);
+        return;
+      }
+    } else {
+      progress.summaryCooldowns[quiz.topicIndex] = Date.now();
+      save();
+    }
+  }
+
+  if (quiz.mode === "pop") {
+    if (quiz.score >= 13) {
+      if (quiz.popStage === 2) {
+        if (!state.popTrophy2) {
+          state.popTrophy2 = true;
+          if (!state.popTrophyClaimed2) state.popTrophyClaimed2 = true;
+          confettiPending = true;
+        }
+      } else if (!state.popTrophy) {
+        state.popTrophy = true;
+        if (!state.popTrophyClaimed) state.popTrophyClaimed = true;
+        confettiPending = true;
+      }
+      save();
+    } else {
+      save();
+    }
+  }
+
+  if (quiz.mode === "summary") {
+    const nextTopic = quiz.topicIndex + 1;
+    if (nextTopic < topics.length && !state.unlockedTopics.includes(nextTopic)) {
+      state.unlockedTopics.push(nextTopic);
+    }
+  }
+
+  if (quiz.mode === "summary" && quiz.score >= 8) {
+    const i = quiz.topicIndex;
+    const trophyAdded = !state.trophies.includes(i);
+    if (!state.completed.includes(i)) state.completed.push(i);
+    if (!state.claimedTrophies.includes(i)) state.claimedTrophies.push(i);
+    if (trophyAdded) {
+      state.trophies.push(i);
+      confettiPending = true;
+    }
+    delete state.summaryCooldowns[i];
+
+    save();
+    if (trophyAdded && availableSpins() > 0) {
+      state.activeQuiz = null;
+      quiz = null;
+      save();
+      showWheel(true);
+      return;
+    }
+  } else if (quiz.mode === "summary") {
+    state.summaryCooldowns[quiz.topicIndex] = Date.now();
+    save();
+  }
+
+  state.activeQuiz = null;
+  save();
+  quiz.phase = "results";
+  renderQuiz();
+}
+function renderSubtopicComplete() {
+  const i = quiz.topicIndex;
+  const next = quiz.subtopicIndex + 1;
+  const hasNext = next < topics[i].subtopics.length;
+  const allSubtopicsCompleted = hasCompletedAllSubtopics("web", i);
+  frame(`<section class="panel ${hasNext ? "" : "summary-quiz-card"}">
+    <h1>Subtopic complete! ✨</h1>
+    <p>You finished <strong>${i + 1}.${quiz.subtopicIndex + 1} ${escapeHtml(topics[i].subtopics[quiz.subtopicIndex].title)}</strong>.</p>
+    ${allSubtopicsCompleted
+      ? `<p>You've completed all the subtopics. Your 10-question summary test is next.</p>
+         <button class="primary" onclick="startSummary(${i})">Start summary test</button>`
+      : hasNext
+      ? `<p>Continue to subtopic ${i + 1}.${next + 1}.</p>
+         <button class="primary" onclick="startPractice(${i},${next})">Next subtopic</button>`
+      : `<p>Complete every subtopic before starting the summary test.</p>`}
+  </section>`);
+}
+function renderSubjectSubtopicComplete() {
+  const track = additionalTracks.find(item => item.id === quiz.trackId);
+  const topic = track?.topics[quiz.topicIndex];
+  if (!track || !topic) {
+    showSubjectTrack(quiz.trackId);
+    return;
+  }
+  const next = quiz.subtopicIndex + 1;
+  const hasNext = next < topic.subtopics.length;
+  const allSubtopicsCompleted = hasCompletedAllSubtopics(track.id, quiz.topicIndex);
+  frame(`<section class="panel ${hasNext ? "" : "summary-quiz-card"}">
+    <h1>Subtopic complete! ✨</h1>
+    <p>You finished <strong>${quiz.topicIndex + 1}.${quiz.subtopicIndex + 1} ${escapeHtml(topic.subtopics[quiz.subtopicIndex].title)}</strong>.</p>
+    ${allSubtopicsCompleted
+      ? `<p>You've completed all the subtopics. Your 10-question summary test is next.</p>
+         <button class="primary" onclick="startSubjectSummary('${track.id}', ${quiz.topicIndex})">Start summary test</button>`
+      : hasNext
+      ? `<p>Continue to subtopic ${quiz.topicIndex + 1}.${next + 1}.</p>
+         <button class="primary" onclick="startSubjectQuiz('${track.id}', ${quiz.topicIndex}, ${next})">Next subtopic</button>`
+      : `<p>Complete every subtopic before starting the summary test.</p>`}
+    <button class="quiet" onclick="showSubjectTrack('${track.id}')">Back to ${escapeHtml(track.title)} map</button>
+  </section>`);
+}
+function renderResults() {
+  const subjectSummaryPassed = quiz.mode === "subject-summary" && quiz.score >= 8;
+  const subjectPopPassed = quiz.mode === "subject-pop" && quiz.score >= 13;
+  const subjectProgress = quiz.trackId ? getTrackProgress(quiz.trackId) : null;
+  const passed = quiz.mode === "summary" && quiz.score >= 8;
+  const popPassed = quiz.mode === "pop" && quiz.score >= 13;
+  const popTrophyEarned = quiz.mode === "pop"
+    ? quiz.popStage === 2 ? popPassed && state.popTrophy2 : popPassed && state.popTrophy
+    : false;
+  const trophyEarned = passed && state.trophies.includes(quiz.topicIndex);
+  const subjectTrophyEarned = subjectSummaryPassed
+    && subjectProgress.trophies.includes(quiz.topicIndex);
+  const subjectPopTrophyEarned = subjectPopPassed && subjectProgress.popTrophy;
+  const title = quiz.mode === "subject-summary"
+    ? subjectTrophyEarned ? "Topic passed! 🏆" : "Keep practicing!"
+    : quiz.mode === "subject-pop"
+      ? subjectPopPassed
+        ? subjectPopTrophyEarned ? "Big trophy earned! 🌟" : "Pop quiz passed!"
+        : "Pop quiz complete!"
+      : quiz.mode === "pop"
+        ? popPassed ? "Big trophy earned! 🌟" : "Pop quiz complete!"
+        : trophyEarned
+          ? "Topic passed! 🏆"
+          : passed
+            ? "Quiz passed"
+            : "Keep practicing!";
+  const detail = quiz.mode === "subject-summary"
+    ? `You scored ${quiz.score}/10. ${subjectTrophyEarned
+        ? "You earned a topic trophy!"
+        : subjectSummaryPassed
+          ? "You passed; this topic trophy was already earned."
+          : "You need 8/10 to pass. Review the topic and try again."}`
+    : quiz.mode === "subject-pop"
+      ? `You scored ${quiz.score}/15. ${subjectPopPassed
+          ? subjectPopTrophyEarned
+            ? "You earned this track's big trophy!"
+            : "You passed; this pop quiz trophy was already earned."
+          : "You need 13/15 to pass this pop quiz. Review the topics and try again."}`
+      : quiz.mode === "pop"
+        ? `You scored ${quiz.score}/15. ${
+            popPassed
+              ? popTrophyEarned
+                ? "You earned the 15-question big trophy!"
+                : "You passed, but the big trophy was already claimed."
+              : "You need 13/15 to earn the big trophy."
+          }`
+        : `You scored ${quiz.score}/10. ${
+            trophyEarned
+              ? "You earned a trophy!"
+              : passed
+                ? "This trophy was already earned, so it cannot be awarded again."
+                : "You need 8/10 to pass. Review the topic and try again."
+          }`;
+  const failedSummaryCooldown = (quiz.mode === "summary" && !passed)
+    ? summaryCooldownRemaining(quiz.topicIndex)
+    : quiz.mode === "subject-summary" && !subjectSummaryPassed
+      ? summaryCooldownRemaining(quiz.topicIndex, quiz.trackId)
+    : 0;
+  frame(`<section class="panel"><h1>${title}</h1><p>${detail}</p>
+    <div class="actions">
+      ${quiz.mode === "pop"
+        ? `<button class="primary" onclick="startPopQuiz(${quiz.popStage})">Retry pop quiz</button>`
+        : ""}
+      ${quiz.mode === "subject-pop"
+        ? `<button class="primary" onclick="startSubjectPopQuiz('${quiz.trackId}')">Retry pop quiz</button>`
+        : ""}
+      ${quiz.mode === "subject-summary" && !subjectSummaryPassed
+        ? `<button class="primary" ${failedSummaryCooldown > 0
+            ? `disabled title="Available after the 30-minute cooldown"`
+            : `onclick="startSubjectSummary('${quiz.trackId}', ${quiz.topicIndex})"`}>
+            ${failedSummaryCooldown > 0
+              ? `Retry in ${formatCooldown(failedSummaryCooldown)}`
+              : "Retry test"}
+          </button>`
+        : ""}
+      ${quiz.mode === "summary" && !passed
+        ? `<button class="primary" ${failedSummaryCooldown > 0
+            ? `disabled title="Available after the 30-minute cooldown"`
+            : `onclick="startSummary(${quiz.topicIndex})"`}>
+            ${failedSummaryCooldown > 0
+              ? `Retry in ${formatCooldown(failedSummaryCooldown)}`
+              : "Retry test"}
+          </button>`
+        : ""}
+      ${quiz.trackId
+        ? `<button class="secondary" onclick="showSubjectTrack('${quiz.trackId}')">Back to ${escapeHtml(quiz.trackTitle)}</button>`
+        : `<button class="secondary" onclick="showTrophies()">View trophy case</button>
+           <button class="primary" onclick="showMap()">Continue to map</button>`}
+    </div></section>`);
+  if (failedSummaryCooldown > 0) {
+    setTimeout(() => {
+      if (quiz?.phase === "results") renderResults();
+    }, failedSummaryCooldown + 100);
+  }
+}
+
+function showAdminLogin() {
+  frame(`<section class="panel">
+    <h1>Admin access</h1>
+    <p>Enter the passcode to manage game progress.</p>
+    <div class="actions">
+      <input id="admin-passcode" type="password"
+        aria-label="Admin passcode"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px"
+        onkeydown="if(event.key === 'Enter') verifyAdminPasscode()">
+      <button class="primary" onclick="verifyAdminPasscode()">Enter admin page</button>
+      <button class="quiet" onclick="showHome()">Cancel</button>
+    </div>
+  </section>`);
+  document.getElementById("admin-passcode")?.focus();
+}
+
+function verifyAdminPasscode() {
+  const passcode = document.getElementById("admin-passcode")?.value || "";
+  if (passcode !== "iLovePancakes") {
+    alert("Incorrect passcode.");
+    return;
+  }
+  showAdmin();
+}
+
+function showAdmin(message = "") {
+  const topicOptions = [
+    `<optgroup label="Web development">${topics.map((topic, i) =>
+      `<option value="web|${i}">Topic ${i + 1}: ${escapeHtml(topic.title)}</option>`
+    ).join("")}</optgroup>`,
+    ...additionalTracks.map(track =>
+      `<optgroup label="${escapeHtml(track.title)}">${track.topics.map((topic, i) =>
+        `<option value="${track.id}|${i}">Topic ${i + 1}: ${escapeHtml(topic.title)}</option>`
+      ).join("")}</optgroup>`
+    )
+  ].join("");
+  const divisionOptions = [
+    `<option value="web">Web development</option>`,
+    ...additionalTracks.map(track => `<option value="${track.id}">${escapeHtml(track.title)}</option>`)
+  ].join("");
+
+  frame(`<section class="panel">
+    <h1>Admin page</h1>
+    <p>Manage trophies by subject and reset game progress.</p>
+    ${message ? `<p role="status">${escapeHtml(message)}</p>` : ""}
+    <h2>Pop quiz access</h2>
+    <p class="muted">Choose a subject and one of its pop quizzes. Only quizzes that are still locked on the main map can be unlocked here.</p>
+    <div class="actions">
+      <select id="admin-pop-quiz-subject" aria-label="Subject for pop quiz unlock"
+        onchange="updateAdminPopQuizOptions()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <select id="admin-pop-quiz-choice" aria-label="Pop quiz to unlock"
+        onchange="updateAdminPopQuizControls()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a subject first...</option>
+      </select>
+      <button id="admin-unlock-pop-quiz" class="secondary" onclick="unlockSelectedPopQuiz()" disabled>
+        Unlock selected pop quiz
+      </button>
+    </div>
+    <h2>Manage quizzes</h2>
+    <p class="muted">Choose a subject, topic, and quiz type to start a quiz or mark it complete. Admin starts can bypass topic locks and retry cooldowns.</p>
+    <div class="actions">
+      <select id="admin-completion-subject" aria-label="Subject for quiz completion"
+        onchange="updateAdminCompletionTopics()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <select id="admin-completion-topic" aria-label="Topic for quiz completion"
+        onchange="updateAdminCompletionSubtopics()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a subject first...</option>
+      </select>
+      <select id="admin-completion-quiz-type" aria-label="Quiz type to start or complete"
+        onchange="updateAdminCompletionControls()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a quiz type...</option>
+        <option value="subtopic">Subtopic quiz</option>
+        <option value="summary">Summary quiz</option>
+      </select>
+      <select id="admin-completion-subtopic" aria-label="Subtopic to mark complete"
+        onchange="updateAdminCompletionControls()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a subtopic quiz first...</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button id="admin-start-selected-quiz" class="primary" onclick="startAdminSelectedQuiz()" disabled>
+        Start selected quiz
+      </button>
+      <button id="admin-complete-subtopic" class="secondary" onclick="markAdminSubtopicComplete()" disabled>
+        Mark selected subtopic complete
+      </button>
+      <button id="admin-complete-summary" class="secondary" onclick="markAdminSummaryComplete()" disabled>
+        Mark selected topic's summary quiz complete
+      </button>
+    </div>
+    <h2>Question banks</h2>
+    <p class="muted">Each quiz has its own bank. Add questions here; attempts randomly choose and shuffle the quiz's usual number of questions.</p>
+    <div class="actions">
+      <select id="admin-bank-subject" aria-label="Subject for question bank"
+        onchange="updateAdminQuestionBankTypes()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <select id="admin-bank-type" aria-label="Quiz for question bank"
+        onchange="updateAdminQuestionBankTopics()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a quiz...</option>
+      </select>
+      <select id="admin-bank-topic" aria-label="Topic for question bank"
+        onchange="updateAdminQuestionBankSubtopics()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a quiz first...</option>
+      </select>
+      <select id="admin-bank-subtopic" aria-label="Subtopic for question bank"
+        onchange="renderAdminQuestionBank()" disabled
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="">Choose a subtopic...</option>
+      </select>
+    </div>
+    <div id="admin-question-bank-content"></div>
+    <div class="actions">
+      <select id="award-topic"
+        aria-label="Subject topic to award a trophy for"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        ${topicOptions}
+      </select>
+      <button class="primary" onclick="awardTrophy()">Award trophy to selected subject</button>
+    </div>
+    <h2>Reward a student</h2>
+    <p class="muted">Add a recognition trophy to the trophy case only. This does not change quiz progress or the main map.</p>
+    <div class="actions">
+      <select id="admin-reward-subject" aria-label="Subject for reward"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <select id="admin-reward-reason" aria-label="Reason for reward"
+        onchange="updateAdminRewardReason()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a reason...</option>
+        <option value="Good behavior">Good behavior</option>
+        <option value="Efficient">Efficient</option>
+        <option value="Others">Others</option>
+      </select>
+      <input id="admin-reward-custom-reason" aria-label="Other reward reason"
+        placeholder="Write the reason for this reward" hidden
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+      <button class="primary" onclick="awardAdminReward()">Reward</button>
+    </div>
+    <div class="actions">
+      <select id="remove-trophy-division"
+        aria-label="Subject division to remove a trophy from"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        ${divisionOptions}
+      </select>
+      <button class="quiet" onclick="removeTrophyFromAdmin()">Remove one trophy from selected subject</button>
+    </div>
+    <div class="actions">
+      <select id="admin-spin-award-subject" aria-label="Subject to award a spin to"
+        onchange="updateAdminWheelControls()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <button id="award-wheel-spin" class="secondary" onclick="awardWheelSpin()">Award one spin to selected subject</button>
+      <span id="admin-spin-balance" role="status"></span>
+    </div>
+    <div class="actions">
+      <select id="admin-spin-remove-subject" aria-label="Subject to delete a spin from"
+        onchange="updateAdminWheelControls()"
+        style="flex:1; min-width:220px; padding:12px; border:2px solid #cbd5e1; border-radius:12px">
+        <option value="" selected>Choose a subject...</option>
+        ${divisionOptions}
+      </select>
+      <button id="remove-wheel-spin" class="quiet" onclick="removeWheelSpin()">Delete one spin from selected subject</button>
+      <span id="admin-remove-spin-balance" role="status"></span>
+    </div>
+    <div class="actions">
+      <button class="secondary" onclick="completeAllProgress()">Complete all</button>
+      <button class="quiet" onclick="clearSpinHistory()">Clear spin history</button>
+      <button class="quiet" onclick="resetAllProgress()">Reset all</button>
+      <button class="secondary" onclick="showTrophies()">View trophy case</button>
+      <button class="secondary" onclick="showLeaderboard()">View leaderboard</button>
+      <button class="primary" onclick="showMap()">Back to map</button>
+    </div>
+  </section>`);
+  updateAdminWheelControls();
+  updateAdminPopQuizOptions();
+  updateAdminQuestionBankTypes();
+}
+
+function updateAdminRewardReason() {
+  const reasonSelect = document.getElementById("admin-reward-reason");
+  const customReason = document.getElementById("admin-reward-custom-reason");
+  if (!reasonSelect || !customReason) return;
+  const isOther = reasonSelect.value === "Others";
+  customReason.hidden = !isOther;
+  customReason.required = isOther;
+  if (isOther) customReason.focus();
+}
+
+function awardAdminReward() {
+  const trackId = document.getElementById("admin-reward-subject")?.value || "";
+  const subject = spinSubjects().find(item => item.id === trackId);
+  const selectedReason = document.getElementById("admin-reward-reason")?.value || "";
+  const customReason = document.getElementById("admin-reward-custom-reason")?.value.trim() || "";
+  if (!subject) {
+    showAdmin("Choose a subject for the reward.");
+    return;
+  }
+  if (!["Good behavior", "Efficient", "Others"].includes(selectedReason)) {
+    showAdmin("Choose a reason for the reward.");
+    return;
+  }
+  if (selectedReason === "Others" && !customReason) {
+    showAdmin("Write the reason for this reward.");
+    return;
+  }
+
+  const reason = selectedReason === "Others" ? customReason : selectedReason;
+  state.adminAwards.push({ subjectId: trackId, reason });
+  save();
+  showAdmin(`Added a reward trophy to the ${subject.title} trophy case.`);
+}
+
+function updateAdminQuestionBankTypes() {
+  const subjectId = document.getElementById("admin-bank-subject")?.value || "";
+  const typeSelect = document.getElementById("admin-bank-type");
+  if (!typeSelect) return;
+  const typeOptions = subjectId === "web"
+    ? `<option value="subtopic">Subtopic quiz</option>
+       <option value="summary">Summary quiz</option>
+       <option value="pop:1">Pop quiz 1 (Topics 1-3)</option>
+       <option value="pop:2">Pop quiz 2 (Topics 4-6)</option>`
+    : subjectId
+      ? `<option value="subtopic">Subtopic quiz</option>
+         <option value="summary">Summary quiz</option>
+         <option value="pop">Pop quiz</option>`
+      : "";
+  typeSelect.innerHTML = `<option value="">Choose a quiz...</option>${typeOptions}`;
+  typeSelect.disabled = !subjectId;
+  typeSelect.value = "";
+  updateAdminQuestionBankTopics();
+}
+
+function updateAdminQuestionBankTopics() {
+  const subjectId = document.getElementById("admin-bank-subject")?.value || "";
+  const type = document.getElementById("admin-bank-type")?.value || "";
+  const topicSelect = document.getElementById("admin-bank-topic");
+  const subtopicSelect = document.getElementById("admin-bank-subtopic");
+  if (!topicSelect || !subtopicSelect) return;
+  const needsTopic = type === "subtopic" || type === "summary";
+  const selectedTopics = getTrackTopics(subjectId);
+  topicSelect.innerHTML = needsTopic
+    ? `<option value="">Choose a topic...</option>${selectedTopics.map((topic, index) =>
+        `<option value="${index}">Topic ${index + 1}: ${escapeHtml(topic.title)}</option>`
+      ).join("")}`
+    : `<option value="">${type ? "Not needed for this quiz" : "Choose a quiz first..."}</option>`;
+  topicSelect.disabled = !needsTopic;
+  topicSelect.value = "";
+  subtopicSelect.innerHTML = `<option value="">${type === "subtopic" ? "Choose a subtopic..." : "Not needed for this quiz"}</option>`;
+  subtopicSelect.disabled = true;
+  updateAdminQuestionBankSubtopics();
+}
+
+function updateAdminQuestionBankSubtopics() {
+  const subjectId = document.getElementById("admin-bank-subject")?.value || "";
+  const type = document.getElementById("admin-bank-type")?.value || "";
+  const topicValue = document.getElementById("admin-bank-topic")?.value || "";
+  const subtopicSelect = document.getElementById("admin-bank-subtopic");
+  if (!subtopicSelect) return;
+  const topic = topicValue === "" ? null : getTrackTopics(subjectId)[Number(topicValue)];
+  const subtopics = type === "subtopic" ? topic?.subtopics || [] : [];
+  subtopicSelect.innerHTML = subtopics.length
+    ? `<option value="">Choose a subtopic...</option>${subtopics.map((subtopic, index) =>
+        `<option value="${index}">${index + 1}. ${escapeHtml(subtopic.title)}</option>`
+      ).join("")}`
+    : `<option value="">${type === "subtopic" ? "Choose a topic first..." : "Not needed for this quiz"}</option>`;
+  subtopicSelect.disabled = subtopics.length === 0;
+  subtopicSelect.value = "";
+  renderAdminQuestionBank();
+}
+
+function getSelectedAdminQuestionBankInfo() {
+  const subjectId = document.getElementById("admin-bank-subject")?.value || "";
+  const type = document.getElementById("admin-bank-type")?.value || "";
+  const topicValue = document.getElementById("admin-bank-topic")?.value || "";
+  const subtopicValue = document.getElementById("admin-bank-subtopic")?.value || "";
+  if (!subjectId || !type) return null;
+  if (type === "subtopic") {
+    if (topicValue === "" || subtopicValue === "") return null;
+    return getQuestionBankInfo(subjectId, type, Number(topicValue), Number(subtopicValue));
+  }
+  if (type === "summary") {
+    if (topicValue === "") return null;
+    return getQuestionBankInfo(subjectId, type, Number(topicValue));
+  }
+  if (type === "pop:1" || type === "pop:2") {
+    return getQuestionBankInfo(subjectId, "pop", null, null, Number(type.slice(-1)));
+  }
+  if (type === "pop") return getQuestionBankInfo(subjectId, "pop");
+  return null;
+}
+
+function renderAdminQuestionBank(message = "") {
+  const content = document.getElementById("admin-question-bank-content");
+  if (!content) return;
+  const info = getSelectedAdminQuestionBankInfo();
+  if (!info) {
+    content.innerHTML = message ? `<p role="status">${escapeHtml(message)}</p>` : "";
+    return;
+  }
+  const isNewBank = !Array.isArray(state.questionBanks?.[info.id]);
+  const bank = getQuestionBank(info);
+  if (isNewBank) save();
+  content.innerHTML = `
+    ${message ? `<p role="status">${escapeHtml(message)}</p>` : ""}
+    <h3>${escapeHtml(info.title)} — ${bank.length} questions (uses ${info.questionCount} per attempt)</h3>
+    <p class="muted">Select an Edit button to modify a question. The × deletes a question; keep at least ${info.questionCount} in this bank to preserve the quiz length.</p>
+    <h4 id="admin-bank-form-title">Add a question</h4>
+    <form onsubmit="saveQuestionToBank(event)">
+      <input id="admin-bank-edit-index" type="hidden" value="">
+      <label>Question
+        <textarea id="admin-bank-question" required rows="2"
+          style="display:block; width:100%; box-sizing:border-box; margin:6px 0 12px; padding:10px; border:2px solid #cbd5e1; border-radius:12px"></textarea>
+      </label>
+      ${[0, 1, 2, 3].map(index => `<label>Choice ${"ABCD"[index]}
+        <input id="admin-bank-choice-${index}" required
+          style="display:block; width:100%; box-sizing:border-box; margin:6px 0 12px; padding:10px; border:2px solid #cbd5e1; border-radius:12px">
+      </label>`).join("")}
+      <div class="actions">
+        <label>Correct answer
+          <select id="admin-bank-answer" aria-label="Correct answer"
+            style="display:block; padding:10px; border:2px solid #cbd5e1; border-radius:12px">
+            <option value="0">A</option><option value="1">B</option>
+            <option value="2">C</option><option value="3">D</option>
+          </select>
+        </label>
+      </div>
+      <label>Explanation
+        <textarea id="admin-bank-explanation" required rows="2"
+          style="display:block; width:100%; box-sizing:border-box; margin:6px 0 12px; padding:10px; border:2px solid #cbd5e1; border-radius:12px"></textarea>
+      </label>
+      <div class="actions">
+        <button id="admin-bank-save-button" class="primary" type="submit">+ Add question</button>
+        <button id="admin-bank-cancel-edit" class="quiet" type="button"
+          onclick="cancelQuestionBankEdit()" style="display:none">Cancel edit</button>
+      </div>
+    </form>
+    <details>
+      <summary>View current question bank (${bank.length})</summary>
+      <ol>${bank.map((question, index) => `<li style="margin:12px 0">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px">
+          <button type="button" class="quiet"
+            onclick="editQuestionInBank(${index})"
+            style="flex:1; text-align:left; padding:8px">
+            Edit question ${index + 1}: ${escapeHtml(question.question)}
+          </button>
+          <button type="button" class="quiet"
+            aria-label="Delete question ${index + 1}"
+            title="${bank.length <= info.questionCount
+              ? `Keep at least ${info.questionCount} questions for this quiz`
+              : "Delete this question"}"
+            ${bank.length <= info.questionCount ? "disabled" : ""}
+            onclick="deleteQuestionFromBank(${index})"
+            style="min-width:28px; padding:4px 8px; border:1px solid #fecaca; border-radius:50%; color:#b91c1c; font-size:16px; line-height:1">
+            ×
+          </button>
+        </div>
+        <div>${question.choices.map((choice, choiceIndex) =>
+          `<div>${"ABCD"[choiceIndex]}. ${escapeHtml(choice)}${choiceIndex === question.answer ? " (correct)" : ""}</div>`
+        ).join("")}</div>
+        <div class="muted">Explanation: ${escapeHtml(question.explanation)}</div>
+      </li>`).join("")}</ol>
+    </details>`;
+}
+
+function editQuestionInBank(index) {
+  const info = getSelectedAdminQuestionBankInfo();
+  if (!info) return;
+  const question = getQuestionBank(info)[index];
+  if (!question) return;
+  document.getElementById("admin-bank-edit-index").value = String(index);
+  document.getElementById("admin-bank-question").value = question.question;
+  question.choices.forEach((choice, choiceIndex) => {
+    document.getElementById(`admin-bank-choice-${choiceIndex}`).value = choice;
+  });
+  document.getElementById("admin-bank-answer").value = String(question.answer);
+  document.getElementById("admin-bank-explanation").value = question.explanation;
+  document.getElementById("admin-bank-form-title").textContent = `Edit question ${index + 1}`;
+  document.getElementById("admin-bank-save-button").textContent = "Save changes";
+  document.getElementById("admin-bank-cancel-edit").style.display = "";
+  document.getElementById("admin-bank-question").focus();
+}
+
+function cancelQuestionBankEdit() {
+  renderAdminQuestionBank();
+}
+
+function deleteQuestionFromBank(index) {
+  const info = getSelectedAdminQuestionBankInfo();
+  if (!info) return;
+  const bank = getQuestionBank(info);
+  if (!Number.isInteger(index) || index < 0 || index >= bank.length) return;
+  if (bank.length <= info.questionCount) {
+    renderAdminQuestionBank(`Keep at least ${info.questionCount} questions in this bank to preserve the quiz length.`);
+    return;
+  }
+  if (!window.confirm(`Delete question ${index + 1} from ${info.title}?`)) return;
+  bank.splice(index, 1);
+  save();
+  renderAdminQuestionBank("Question deleted.");
+}
+
+function saveQuestionToBank(event) {
+  event.preventDefault();
+  const info = getSelectedAdminQuestionBankInfo();
+  const question = {
+    question: document.getElementById("admin-bank-question")?.value.trim() || "",
+    choices: [0, 1, 2, 3].map(index =>
+      document.getElementById(`admin-bank-choice-${index}`)?.value.trim() || ""
+    ),
+    answer: Number(document.getElementById("admin-bank-answer")?.value),
+    explanation: document.getElementById("admin-bank-explanation")?.value.trim() || ""
+  };
+  if (!info || !isValidQuestion(question)) {
+    renderAdminQuestionBank("Complete the question, all four choices, a correct answer, and an explanation.");
+    return;
+  }
+  const bank = getQuestionBank(info);
+  const editIndexValue = document.getElementById("admin-bank-edit-index")?.value || "";
+  if (editIndexValue === "") {
+    bank.push(question);
+  } else {
+    const editIndex = Number(editIndexValue);
+    if (!Number.isInteger(editIndex) || editIndex < 0 || editIndex >= bank.length) {
+      renderAdminQuestionBank("The selected question is no longer available to edit.");
+      return;
+    }
+    bank[editIndex] = question;
+  }
+  save();
+  renderAdminQuestionBank(editIndexValue === "" ? "Question added to this quiz's bank." : "Question updated.");
+}
+
+function updateAdminCompletionTopics() {
+  const subjectSelect = document.getElementById("admin-completion-subject");
+  const topicSelect = document.getElementById("admin-completion-topic");
+  const quizTypeSelect = document.getElementById("admin-completion-quiz-type");
+  if (!subjectSelect || !topicSelect) return;
+
+  const trackId = subjectSelect.value;
+  const selectedTopics = getTrackTopics(trackId);
+  if (quizTypeSelect) quizTypeSelect.value = "";
+  topicSelect.innerHTML = selectedTopics.length
+    ? `<option value="">Choose a topic...</option>${selectedTopics.map((topic, index) =>
+        `<option value="${index}">Topic ${index + 1}: ${escapeHtml(topic.title)}</option>`
+      ).join("")}`
+    : `<option value="">Choose a subject first...</option>`;
+  topicSelect.disabled = selectedTopics.length === 0;
+  updateAdminCompletionSubtopics();
+}
+
+function updateAdminCompletionSubtopics() {
+  const subjectSelect = document.getElementById("admin-completion-subject");
+  const topicSelect = document.getElementById("admin-completion-topic");
+  const subtopicSelect = document.getElementById("admin-completion-subtopic");
+  if (!subjectSelect || !topicSelect || !subtopicSelect) return;
+
+  const trackId = subjectSelect.value;
+  const topicValue = topicSelect.value;
+  const topicIndex = Number(topicValue);
+  const selectedTopic = topicValue === "" ? null : getTrackTopics(trackId)[topicIndex];
+  const subtopics = selectedTopic?.subtopics || [];
+  subtopicSelect.innerHTML = subtopics.length
+    ? `<option value="">Choose a subtopic...</option>${subtopics.map((subtopic, index) =>
+        `<option value="${index}">${index + 1}. ${escapeHtml(subtopic.title)}</option>`
+      ).join("")}`
+    : `<option value="">Choose a topic first...</option>`;
+  subtopicSelect.disabled = subtopics.length === 0;
+  updateAdminCompletionControls();
+}
+
+function updateAdminCompletionControls() {
+  const subjectSelect = document.getElementById("admin-completion-subject");
+  const topicSelect = document.getElementById("admin-completion-topic");
+  const quizTypeSelect = document.getElementById("admin-completion-quiz-type");
+  const subtopicSelect = document.getElementById("admin-completion-subtopic");
+  const startButton = document.getElementById("admin-start-selected-quiz");
+  const completeSubtopicButton = document.getElementById("admin-complete-subtopic");
+  const completeSummaryButton = document.getElementById("admin-complete-summary");
+  if (!subjectSelect || !topicSelect || !quizTypeSelect || !subtopicSelect) return;
+
+  const topicValue = topicSelect.value;
+  const topicIndex = Number(topicValue);
+  const selectedTopic = topicValue === ""
+    ? null
+    : getTrackTopics(subjectSelect.value)[topicIndex];
+  const quizType = quizTypeSelect.value;
+  quizTypeSelect.disabled = !selectedTopic;
+  subtopicSelect.disabled = !selectedTopic || quizType !== "subtopic";
+  const subtopicValue = subtopicSelect.value;
+  const subtopicIndex = Number(subtopicValue);
+  const selectedSubtopic = selectedTopic?.subtopics[subtopicIndex];
+  const validSubtopic = quizType === "subtopic" && subtopicValue !== "" && Boolean(selectedSubtopic);
+  const validSummary = quizType === "summary" && Boolean(selectedTopic);
+  if (startButton) startButton.disabled = !validSubtopic && !validSummary;
+  if (completeSubtopicButton) {
+    completeSubtopicButton.disabled = !validSubtopic;
+  }
+  if (completeSummaryButton) completeSummaryButton.disabled = !validSummary;
+}
+
+function recordAdminQuizCompletion(trackId, topicIndex, subtopicIndex = null) {
+  const track = additionalTracks.find(item => item.id === trackId);
+  const topic = getTrackTopics(trackId)[topicIndex];
+  const subtopic = Number.isInteger(subtopicIndex) ? topic?.subtopics[subtopicIndex] : null;
+  const questions = subtopic
+    ? subtopic.questions
+    : topic?.subtopics.flatMap(item => item.questions);
+  if (!topic || !questions?.length || (Number.isInteger(subtopicIndex) && !subtopic)) return false;
+
+  const isSubtopic = Boolean(subtopic);
+  const mode = trackId === "web"
+    ? isSubtopic ? "practice" : "summary"
+    : isSubtopic ? "subject-practice" : "subject-summary";
+  const quizId = isSubtopic
+    ? `${trackId}:subtopic:${topicIndex}:${subtopicIndex}`
+    : `${trackId}:summary:${topicIndex}`;
+  if (!Array.isArray(state.quizHistory)) state.quizHistory = [];
+  state.quizHistory = state.quizHistory.filter(record => !record || record.quizId !== quizId);
+  state.quizHistory.push({
+    quizId,
+    trackId,
+    mode,
+    topicIndex,
+    ...(isSubtopic ? { subtopicIndex } : {}),
+    title: trackId === "web"
+      ? topic.title
+      : `${track.title} · ${topic.title}${isSubtopic ? "" : " summary test"}`,
+    score: questions.length,
+    total: questions.length,
+    completedAt: Date.now()
+  });
+  return true;
+}
+
+function markAdminSubtopicComplete() {
+  const trackId = document.getElementById("admin-completion-subject")?.value;
+  const topicIndex = Number(document.getElementById("admin-completion-topic")?.value);
+  const subtopicIndex = Number(document.getElementById("admin-completion-subtopic")?.value);
+  const quizType = document.getElementById("admin-completion-quiz-type")?.value;
+  const topic = getTrackTopics(trackId)[topicIndex];
+  const subtopic = topic?.subtopics[subtopicIndex];
+  if (quizType !== "subtopic" || !subtopic
+      || !recordAdminQuizCompletion(trackId, topicIndex, subtopicIndex)) {
+    showAdmin("Choose a subject, topic, and subtopic with questions to mark complete.");
+    return;
+  }
+
+  save();
+  showAdmin(`Marked ${subtopic.title} in ${topic.title} complete.`);
+}
+
+function markAdminSummaryComplete() {
+  const trackId = document.getElementById("admin-completion-subject")?.value;
+  const topicIndex = Number(document.getElementById("admin-completion-topic")?.value);
+  const quizType = document.getElementById("admin-completion-quiz-type")?.value;
+  const selectedTopics = getTrackTopics(trackId);
+  const topic = selectedTopics[topicIndex];
+  if (quizType !== "summary" || !topic || !recordAdminQuizCompletion(trackId, topicIndex)) {
+    showAdmin("Choose a subject and topic with questions to mark the summary quiz complete.");
+    return;
+  }
+
+  const progress = getTrackProgress(trackId);
+  if (!progress.completed.includes(topicIndex)) progress.completed.push(topicIndex);
+  if (!progress.unlockedTopics.includes(topicIndex)) progress.unlockedTopics.push(topicIndex);
+  if (topicIndex + 1 < selectedTopics.length && !progress.unlockedTopics.includes(topicIndex + 1)) {
+    progress.unlockedTopics.push(topicIndex + 1);
+  }
+  if (!progress.claimedTrophies.includes(topicIndex)) progress.claimedTrophies.push(topicIndex);
+  if (!progress.trophies.includes(topicIndex)) progress.trophies.push(topicIndex);
+  delete progress.summaryCooldowns[topicIndex];
+
+  save();
+  showAdmin(`Marked ${topic.title}'s summary quiz complete and awarded its topic trophy.`);
+}
+
+function startAdminSelectedQuiz() {
+  const trackId = document.getElementById("admin-completion-subject")?.value;
+  const topicIndex = Number(document.getElementById("admin-completion-topic")?.value);
+  const quizType = document.getElementById("admin-completion-quiz-type")?.value;
+  const selectedTopics = getTrackTopics(trackId);
+  const topic = selectedTopics[topicIndex];
+  if (!topic) {
+    showAdmin("Choose a subject and topic before starting a quiz.");
+    return;
+  }
+
+  selectedTrackId = trackId;
+  if (quizType === "summary") {
+    if (trackId === "web") startSummary(topicIndex, true);
+    else startSubjectSummary(trackId, topicIndex, true);
+    return;
+  }
+  if (quizType === "subtopic") {
+    const subtopicIndex = Number(document.getElementById("admin-completion-subtopic")?.value);
+    if (!topic.subtopics[subtopicIndex]) {
+      showAdmin("Choose a subtopic before starting its quiz.");
+      return;
+    }
+    if (trackId === "web") startPractice(topicIndex, subtopicIndex);
+    else startSubjectQuiz(trackId, topicIndex, subtopicIndex, true);
+    return;
+  }
+  showAdmin("Choose a subtopic or summary quiz to start.");
+}
+
+function updateAdminPopQuizOptions() {
+  const subjectId = document.getElementById("admin-pop-quiz-subject")?.value || "";
+  const quizSelect = document.getElementById("admin-pop-quiz-choice");
+  if (!quizSelect) return;
+  let choices = [];
+  if (subjectId === "web") {
+    choices = [
+      ...(!isPopQuizUnlocked(1) ? [`<option value="1">Pop quiz 1 (Topics 1-3)</option>`] : []),
+      ...(!isPopQuizUnlocked(2) ? [`<option value="2">Pop quiz 2 (Topics 4-6)</option>`] : [])
+    ];
+  } else if (additionalTracks.some(track => track.id === subjectId)
+      && !isSubjectPopQuizUnlocked(subjectId)) {
+    const track = additionalTracks.find(item => item.id === subjectId);
+    choices = [`<option value="pop">${escapeHtml(track.title)} pop quiz</option>`];
+  }
+  quizSelect.innerHTML = `<option value="">${subjectId
+    ? choices.length ? "Choose a pop quiz..." : "All pop quizzes already unlocked"
+    : "Choose a subject first..."}</option>${choices.join("")}`;
+  quizSelect.disabled = choices.length === 0;
+  quizSelect.value = "";
+  updateAdminPopQuizControls();
+}
+
+function updateAdminPopQuizControls() {
+  const subjectId = document.getElementById("admin-pop-quiz-subject")?.value || "";
+  const quizChoice = document.getElementById("admin-pop-quiz-choice")?.value || "";
+  const button = document.getElementById("admin-unlock-pop-quiz");
+  if (button) button.disabled = !subjectId || !quizChoice;
+}
+
+function unlockSelectedPopQuiz() {
+  const subjectId = document.getElementById("admin-pop-quiz-subject")?.value || "";
+  const quizChoice = document.getElementById("admin-pop-quiz-choice")?.value || "";
+  const subject = spinSubjects().find(item => item.id === subjectId);
+  if (!subject || !quizChoice) {
+    showAdmin("Choose a subject and a locked pop quiz to unlock.");
+    return;
+  }
+
+  let quizTitle;
+  if (subjectId === "web") {
+    const stage = Number(quizChoice);
+    if (stage !== 1 && stage !== 2) {
+      showAdmin("Choose a valid web development pop quiz.");
+      return;
+    }
+    if (isPopQuizUnlocked(stage)) {
+      showAdmin(`Web development pop quiz ${stage} is already unlocked.`);
+      return;
+    }
+    if (stage === 1) state.popQuizAdminUnlocked = true;
+    else state.popQuiz2AdminUnlocked = true;
+    quizTitle = `pop quiz ${stage}`;
+  } else {
+    const track = additionalTracks.find(item => item.id === subjectId);
+    if (!track || quizChoice !== "pop") {
+      showAdmin("Choose a valid subject pop quiz.");
+      return;
+    }
+    if (isSubjectPopQuizUnlocked(subjectId)) {
+      showAdmin(`${subject.title} pop quiz is already unlocked.`);
+      return;
+    }
+    getTrackProgress(subjectId).popQuizAdminUnlocked = true;
+    quizTitle = "pop quiz";
+  }
+
+  save();
+  showAdmin(`Unlocked ${subject.title} ${quizTitle} on its main map.`);
+}
+
+function updateAdminWheelControls() {
+  const awardTrackId = document.getElementById("admin-spin-award-subject")?.value;
+  const awardSubject = spinSubjects().find(item => item.id === awardTrackId);
+  const awardBalance = awardSubject ? availableSpins(awardTrackId) : 0;
+  const awardLabel = document.getElementById("admin-spin-balance");
+  const awardButton = document.getElementById("award-wheel-spin");
+  const removeTrackId = document.getElementById("admin-spin-remove-subject")?.value;
+  const removeSubject = spinSubjects().find(item => item.id === removeTrackId);
+  const removeBalance = removeSubject ? availableSpins(removeTrackId) : 0;
+  const removeLabel = document.getElementById("admin-remove-spin-balance");
+  const removeButton = document.getElementById("remove-wheel-spin");
+  if (awardLabel) awardLabel.textContent = awardSubject ? `${awardSubject.title}: ${awardBalance} spins available` : "";
+  if (awardButton) awardButton.disabled = !awardSubject;
+  if (removeLabel) removeLabel.textContent = removeSubject ? `${removeSubject.title}: ${removeBalance} spins available` : "";
+  if (removeButton) removeButton.disabled = !removeSubject || removeBalance <= 0;
+}
+
+function awardWheelSpin() {
+  const trackId = document.getElementById("admin-spin-award-subject")?.value;
+  const subject = spinSubjects().find(item => item.id === trackId);
+  if (!subject) {
+    showAdmin("Choose a subject for the wheel spin.");
+    return;
+  }
+  getSpinWallet(trackId).bonus++;
+  save();
+  showAdmin(`Awarded one additional ${subject.title} spin.`);
+}
+
+function removeWheelSpin() {
+  const trackId = document.getElementById("admin-spin-remove-subject")?.value;
+  const subject = spinSubjects().find(item => item.id === trackId);
+  if (!subject || availableSpins(trackId) <= 0) {
+    showAdmin(`There are no available ${subject ? subject.title : "subject"} spins to delete.`);
+    return;
+  }
+
+  const wallet = getSpinWallet(trackId);
+  const earnedSpins = Math.max(0, Math.floor(trophyCountFor(trackId) / TROPHIES_PER_SPIN) - wallet.spent);
+  if (earnedSpins > 0) wallet.spent++;
+  else wallet.bonus--;
+  save();
+  showAdmin(`Deleted one available ${subject.title} spin.`);
+}
+
+function clearSpinHistory() {
+  const confirmed = window.confirm(
+    "Clear all past wheel prizes and unspent manually awarded spins? Already-used trophy-earned spins will stay spent."
+  );
+  if (!confirmed) return;
+
+  state.prizes = [];
+  state.spinHistory = [];
+  state.bonusSpins = 0;
+  spinSubjects().forEach(subject => {
+    getSpinWallet(subject.id).bonus = 0;
+  });
+  save();
+  showAdmin("Spin history and unspent manually awarded spins cleared. Used trophy-earned spins remain spent.");
+}
+
+function completeAllProgress() {
+  const confirmed = window.confirm(
+    "Mark every topic and pop quiz across all five subjects complete, and award all trophies?"
+  );
+  if (!confirmed) return;
+
+  const topicIndexes = topics.map((_, i) => i);
+  state.completed = topicIndexes;
+  state.unlockedTopics = topicIndexes;
+  state.trophies = topicIndexes;
+  state.claimedTrophies = topicIndexes;
+  state.summaryCooldowns = {};
+  state.activeQuiz = null;
+  state.popTrophy = true;
+  state.popTrophyClaimed = true;
+  state.popTrophy2 = true;
+  state.popTrophyClaimed2 = true;
+  additionalTracks.forEach(track => {
+    const topicIndexes = track.topics.map((_, index) => index);
+    state.trackProgress[track.id] = {
+      completed: topicIndexes,
+      unlockedTopics: topicIndexes,
+      trophies: topicIndexes,
+      claimedTrophies: topicIndexes,
+      summaryCooldowns: {},
+      popTrophy: true,
+      popTrophyClaimed: true
+    };
+  });
+  quiz = null;
+  confettiPending = true;
+  save();
+  showAdmin("All topics and pop quizzes across the five subjects are complete. All trophies have been awarded.");
+  launchConfetti();
+}
+
+function awardTrophy() {
+  const [trackId, topicValue] = (document.getElementById("award-topic")?.value || "").split("|");
+  const topicIndex = Number(topicValue);
+  const selectedTopics = getTrackTopics(trackId);
+  if (!selectedTopics.length || !Number.isInteger(topicIndex) || topicIndex < 0 || topicIndex >= selectedTopics.length) return;
+
+  const progress = getTrackProgress(trackId);
+  if (!progress.completed.includes(topicIndex)) progress.completed.push(topicIndex);
+  if (!progress.unlockedTopics.includes(topicIndex)) progress.unlockedTopics.push(topicIndex);
+  if (topicIndex + 1 < selectedTopics.length && !progress.unlockedTopics.includes(topicIndex + 1)) {
+    progress.unlockedTopics.push(topicIndex + 1);
+  }
+  if (!progress.claimedTrophies.includes(topicIndex)) progress.claimedTrophies.push(topicIndex);
+  if (!progress.trophies.includes(topicIndex)) progress.trophies.push(topicIndex);
+  delete progress.summaryCooldowns[topicIndex];
+  confettiPending = true;
+  save();
+  showAdmin(`Awarded a trophy for ${selectedTopics[topicIndex].title}.`);
+  launchConfetti();
+}
+function removeTrophyFromAdmin() {
+  const trackId = document.getElementById("remove-trophy-division")?.value;
+  const message = removeTrophyFromDivision(trackId);
+  if (!message) {
+    const track = additionalTracks.find(item => item.id === trackId);
+    showAdmin(`There are no trophies to remove from ${track ? track.title : "that subject"}.`);
+    return;
+  }
+  save();
+  showAdmin(message);
+}
+
+function resetAllProgress() {
+  const confirmed = window.confirm(
+    "Reset all progress, trophies, reward spins, prizes, quiz history, and leaderboard data?"
+  );
+  if (!confirmed) return;
+
+  state.completed = [];
+  state.unlockedTopics = [0];
+  state.trophies = [];
+  state.claimedTrophies = [];
+  state.summaryCooldowns = {};
+  state.activeQuiz = null;
+  state.spins = 0;
+  state.bonusSpins = 0;
+  state.prizes = [];
+  state.spinUsage = {};
+  state.spinHistory = [];
+  state.popTrophy = false;
+  state.popTrophyClaimed = false;
+  state.popTrophy2 = false;
+  state.popTrophyClaimed2 = false;
+  state.popQuizAdminUnlocked = false;
+  state.popQuiz2AdminUnlocked = false;
+  state.trackProgress = {};
+  state.adminAwards = [];
+  state.quizHistory = [];
+  state.leaderboardHistory = [];
+  state.leaderboardSnapshots = {};
+  quiz = null;
+  save();
+  showAdmin();
+}
+
+function showTrophies(message = "") {
+  const webCards = state.trophies.map(index => `
+    <div class="trophy"><div style="font-size:2rem">🏆</div>
+      <strong>${escapeHtml(topics[index].title)}</strong></div>`).join("");
+  const webPopCards = [
+    state.popTrophy ? `<div class="trophy big-trophy"><div style="font-size:3rem" aria-hidden="true">🌟</div><strong>Topics 1-3 Big Trophy</strong></div>` : "",
+    state.popTrophy2 ? `<div class="trophy big-trophy"><div style="font-size:3rem" aria-hidden="true">🚀</div><strong>Topics 4-6 Big Trophy</strong></div>` : ""
+  ].join("");
+  const webRewardCards = adminAwardsFor("web").map(award => `
+    <div class="trophy"><div style="font-size:2rem" aria-hidden="true">🏆</div>
+      <strong>Teacher's reward</strong>
+      <p class="muted">${escapeHtml(award.reason)}</p></div>`).join("");
+  const webCount = state.trophies.length + Number(state.popTrophy) + Number(state.popTrophy2)
+    + adminAwardsFor("web").length;
+  const divisions = [`
+    <section class="panel">
+      <h2>Web development</h2>
+      <p>${webCount} trophy${webCount === 1 ? "" : "ies"}</p>
+      <div class="trophies">${webCards}${webPopCards}${webRewardCards
+        || (!webCards && !webPopCards ? "<p class='muted'>No trophies earned yet.</p>" : "")}</div>
+      <button class="quiet" onclick="removeOneTrophy('web')" ${webCount ? "" : "disabled"}>-1 trophy</button>
+    </section>`,
+    ...additionalTracks.map(track => {
+      const progress = getTrackProgress(track.id);
+      const cards = progress.trophies.map(index => `
+        <div class="trophy"><div style="font-size:2rem">🏆</div>
+          <strong>${escapeHtml(track.topics[index].title)}</strong></div>`).join("");
+      const popCard = progress.popTrophy
+        ? `<div class="trophy big-trophy"><div style="font-size:3rem" aria-hidden="true">🌟</div>
+            <strong>${escapeHtml(track.title)} Big Trophy</strong></div>`
+        : "";
+      const rewardCards = adminAwardsFor(track.id).map(award => `
+        <div class="trophy"><div style="font-size:2rem" aria-hidden="true">🏆</div>
+          <strong>Teacher's reward</strong>
+          <p class="muted">${escapeHtml(award.reason)}</p></div>`).join("");
+      const count = progress.trophies.length + Number(progress.popTrophy)
+        + adminAwardsFor(track.id).length;
+      return `<section class="panel">
+        <h2>${escapeHtml(track.title)}</h2>
+        <p>${count} trophy${count === 1 ? "" : "ies"}</p>
+        <div class="trophies">${cards}${popCard}${rewardCards
+          || (!cards && !popCard ? "<p class='muted'>No trophies earned yet.</p>" : "")}</div>
+        <button class="quiet" onclick="removeOneTrophy('${track.id}')" ${count ? "" : "disabled"}>-1 trophy</button>
+      </section>`;
+    })
+  ].join("");
+
+  frame(`<h1>Shared trophy case</h1>
+    <p>${totalTrophyCount()} trophies collected across all subjects.</p>
+    <p class="muted">Removing a trophy here only removes it from this case. Previously earned trophy markers remain on the learning map.</p>
+    ${message ? `<p role="status">${escapeHtml(message)}</p>` : ""}
+    ${divisions}
+    <div class="actions">
+      <button class="primary" onclick="showWheel()">Go to reward wheel</button>
+      <button class="secondary" onclick="showLeaderboard()">View leaderboard</button>
+      <button class="quiet" onclick="showCurrentTrackMap()">Back to map</button>
+    </div>`);
+}
+
+function showLeaderboard() {
+  save();
+  frame(`<h1>Subject leaderboard</h1>
+    <p>Subjects are ranked 1–5. Ties are broken by who first reached the current value; equal or unavailable timestamps keep the default subject order.</p>
+    ${leaderboardTable("spins", "Available spins", value => String(value))}
+    ${leaderboardTable("trophies", "Total trophies", value => String(value))}
+    ${leaderboardTable("average", "Average quiz score", value => `${value.toFixed(1)}%`)}
+    <p class="muted">Average quiz score is the mean percentage across completed quiz attempts, including practice, summary, and pop quizzes. In-progress quizzes are excluded.</p>
+    <div class="actions">
+      <button class="primary" onclick="showCurrentTrackMap()">Back to map</button>
+      <button class="secondary" onclick="showTrophies()">Trophy case</button>
+      <button class="secondary" onclick="showWheel()">Reward wheel</button>
+    </div>`);
+}
+
+function removeOneTrophy(trackId) {
+  const message = removeTrophyFromDivision(trackId);
+  if (!message) return;
+  save();
+  showTrophies(message);
+}
+function removeTrophyFromDivision(trackId) {
+  const awards = adminAwardsFor(trackId);
+  if (awards.length) {
+    const awardIndex = state.adminAwards.lastIndexOf(awards[awards.length - 1]);
+    const [award] = state.adminAwards.splice(awardIndex, 1);
+    const subject = spinSubjects().find(item => item.id === trackId);
+    return `Removed one reward trophy from ${subject ? subject.title : "that subject"}: ${award.reason}.`;
+  }
+  if (trackId === "web") {
+    if (state.popTrophy2) {
+      state.popTrophy2 = false;
+      return "Removed one trophy from Web development: Topics 4-6 Big Trophy.";
+    }
+    if (state.popTrophy) {
+      state.popTrophy = false;
+      return "Removed one trophy from Web development: Topics 1-3 Big Trophy.";
+    }
+    if (!state.trophies.length) return null;
+    const topicIndex = state.trophies.pop();
+    return `Removed one trophy from Web development: ${topics[topicIndex].title}.`;
+  }
+
+  const track = additionalTracks.find(item => item.id === trackId);
+  if (!track) return null;
+  const progress = getTrackProgress(trackId);
+  if (progress.popTrophy) {
+    progress.popTrophy = false;
+    return `Removed one trophy from ${track.title}: Big Trophy.`;
+  }
+  if (!progress.trophies.length) return null;
+  const topicIndex = progress.trophies.pop();
+  return `Removed one trophy from ${track.title}: ${track.topics[topicIndex].title}.`;
+}
+function removeTrophy(topicIndex) {
+  state.trophies = state.trophies.filter(i => i !== topicIndex);
+  save();
+  showTrophies();
+}
+function resetTopicProgress(topicIndex) {
+  const confirmed = window.confirm(
+    `Reset all quiz progress for Topic ${topicIndex + 1}? The trophy will be removed from the trophy case, but remain earned on the map.`
+  );
+  if (!confirmed) return;
+
+  state.completed = state.completed.filter(i => i !== topicIndex);
+  state.trophies = state.trophies.filter(i => i !== topicIndex);
+  delete state.summaryCooldowns[topicIndex];
+
+  if (state.activeQuiz && state.activeQuiz.topicIndex === topicIndex) {
+    state.activeQuiz = null;
+  }
+  if (quiz && quiz.topicIndex === topicIndex) {
+    quiz = null;
+  }
+
+  save();
+  showMap();
+}
+function showWheel(justUnlocked = false) {
+  frame(`<section class="panel" style="text-align:center">
+    <h1>Reward wheel 🎡</h1>
+    <p>${justUnlocked ? "You earned a spin. Choose which subject to use it for." : `Earn one spin for every ${TROPHIES_PER_SPIN} trophies in that subject's trophy case.`}</p>
+    <p>Available across all subjects: <strong id="spins-remaining">${availableSpins()}</strong></p>
+    <label for="spin-subject"><strong>Choose a subject for this spin:</strong></label>
+    <select id="spin-subject" aria-label="Subject for this spin" onchange="updateSpinWheelControls()"
+      style="display:block; margin:10px auto; max-width:100%; padding:10px 12px; border:2px solid #cbd5e1; border-radius:12px">
+      <option value="" selected>Choose a subject...</option>
+      ${spinSubjects().map(subject => `<option value="${subject.id}">${escapeHtml(subject.title)}</option>`).join("")}
+    </select>
+    <p id="spin-selection-status" role="status">Choose a subject before each spin.</p>
+    <div class="wheel-wrap" aria-label="Reward wheel">
+      <span class="wheel-pointer" aria-hidden="true"></span>
+      <div id="wheel" class="wheel" role="img" aria-label="Reward wheel with five labeled segments">
+        ${rewards.map((reward, index) => {
+          const angle = index * 72 + 36;
+          const uprightAngle = angle > 90 && angle < 270 ? angle - 180 : angle;
+          return `<span class="wheel-label" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-76px) rotate(${uprightAngle - angle}deg)">${escapeHtml(reward)}</span>`;
+        }).join("")}
+      </div>
+    </div>
+    <button id="spin" class="primary" onclick="spinWheel()" disabled>Spin</button>
+    <p id="prize" role="status"></p>
+    <h2>Available spins by subject</h2>
+    <ul id="spin-balances">${spinBalanceMarkup()}</ul>
+    <h2>Spin record</h2>
+    <ul id="spin-history">${spinHistoryMarkup()}</ul>
+    <button class="quiet" onclick="showCurrentTrackMap()">Back to map</button>
+  </section>`);
+  updateSpinWheelControls();
+}
+function spinBalanceMarkup() {
+  return spinSubjects().map(subject =>
+    `<li><strong>${escapeHtml(subject.title)}:</strong> ${availableSpins(subject.id)} available</li>`
+  ).join("");
+}
+function spinHistoryMarkup() {
+  const records = Array.isArray(state.spinHistory)
+    ? state.spinHistory.filter(record => record && typeof record === "object")
+    : [];
+  if (!records.length) {
+    return "<li class='muted'>No spins recorded yet.</li>";
+  }
+  return records.map(record => {
+    const subject = spinSubjects().find(item => item.id === record.trackId);
+    const subjectTitle = subject ? subject.title : record.trackTitle || "Unknown subject";
+    const date = Number.isFinite(Number(record.spunAt)) && record.spunAt !== null
+      ? new Date(Number(record.spunAt)).toLocaleString()
+      : "";
+    return `<li><strong>${escapeHtml(subjectTitle)}</strong> — ${escapeHtml(record.prize || "Prize")} ${date ? `<span class="muted">(${escapeHtml(date)})</span>` : ""}</li>`;
+  }).join("");
+}
+function updateSpinWheelControls() {
+  const select = document.getElementById("spin-subject");
+  const button = document.getElementById("spin");
+  if (!select || !button) return;
+  const subject = spinSubjects().find(item => item.id === select.value);
+  const balance = subject ? availableSpins(subject.id) : 0;
+  const status = document.getElementById("spin-selection-status");
+  if (status) {
+    status.textContent = !subject
+      ? "Choose a subject before each spin."
+      : balance > 0
+        ? `${subject.title}: ${balance} spin${balance === 1 ? "" : "s"} available.`
+        : `${subject.title} has no spins available.`;
+  }
+  button.disabled = !subject || balance <= 0 || select.disabled;
+  button.textContent = subject && balance <= 0 ? "No spins available" : "Spin";
+  const remainingLabel = document.getElementById("spins-remaining");
+  if (remainingLabel) remainingLabel.textContent = availableSpins();
+  const balances = document.getElementById("spin-balances");
+  if (balances) balances.innerHTML = spinBalanceMarkup();
+  const history = document.getElementById("spin-history");
+  if (history) history.innerHTML = spinHistoryMarkup();
+}
+function spinWheel() {
+  const select = document.getElementById("spin-subject");
+  const trackId = select?.value;
+  const subject = spinSubjects().find(item => item.id === trackId);
+  if (!subject || select.disabled || availableSpins(trackId) <= 0) {
+    updateSpinWheelControls();
+    return;
+  }
+
+  const button = document.getElementById("spin");
+  button.disabled = true;
+  select.disabled = true;
+  const wallet = getSpinWallet(trackId);
+  const earnedSpins = Math.max(0, Math.floor(trophyCountFor(trackId) / TROPHIES_PER_SPIN) - wallet.spent);
+  const prizeIndex = Math.floor(Math.random() * rewards.length);
+  const wheel = document.getElementById("wheel");
+  if (wheel) {
+    const currentRotation = Number(wheel.dataset.rotation || 0);
+    const currentAngle = ((currentRotation % 360) + 360) % 360;
+    const segmentCenter = prizeIndex * 72 + 36;
+    const targetAngle = (360 - segmentCenter) % 360;
+    const alignment = (targetAngle - currentAngle + 360) % 360;
+    const nextRotation = currentRotation + 1440 + alignment + Math.floor(Math.random() * 3) * 360;
+    wheel.dataset.rotation = String(nextRotation);
+    wheel.style.transform = `rotate(${nextRotation}deg)`;
+  }
+  setTimeout(() => {
+    const prize = rewards[prizeIndex];
+    if (earnedSpins > 0) wallet.spent++;
+    else wallet.bonus--;
+    state.prizes.push(prize);
+    state.spinHistory.unshift({
+      trackId,
+      trackTitle: subject.title,
+      prize,
+      spunAt: Date.now()
+    });
+    save();
+    const prizeStatus = document.getElementById("prize");
+    if (prizeStatus) prizeStatus.textContent = `${subject.title}: You won ${prize}!`;
+    select.disabled = false;
+    select.value = "";
+    updateSpinWheelControls();
+  }, 2600);
+}
+
+window.addEventListener("beforeunload", () => {
+  saveActiveQuiz();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveActiveQuiz();
+});
+
+recordLeaderboardSnapshots();
+showHome();
+function renderExplanation() {
+  const q = quiz.questions[quiz.index];
+  const correct = quiz.selected === q.answer;
+  const isLast = quiz.index === quiz.questions.length - 1;
+  const isPractice = quiz.mode === "practice" || quiz.mode === "subject-practice";
+
+  frame(`<section class="panel explanation-page" role="status">
+    <div class="muted">Answer explanation · Question ${quiz.index + 1} of ${quiz.questions.length}</div>
+    <h1>${correct ? "Correct!" : "Not quite."}</h1>
+    <p><strong>Question:</strong> ${escapeHtml(q.question)}</p>
+    <p><strong>Correct answer:</strong> ${"ABCD"[q.answer]}. ${escapeHtml(q.choices[q.answer])}</p>
+    <p>${escapeHtml(q.explanation)}</p>
+    <div class="actions">
+      <button class="primary" onclick="nextQuestion()">
+        ${isLast ? isPractice ? "Finish subtopic" : "See results" : "Next question"}
+      </button>
+    </div>
+  </section>`);
+}
+</script>
+</body>
+</html>
